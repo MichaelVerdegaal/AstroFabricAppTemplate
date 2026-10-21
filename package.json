@@ -1,0 +1,12 @@
+{
+  "name": "astro-fabric-app-template",
+  "private": true,
+  "type": "module",
+  "workspaces": ["templates/api-service"],
+  "scripts": {
+    "test": "bun test tests/template.test.ts"
+  },
+  "devDependencies": {
+    "@microsoft/rayfin-cli": "1.36.2"
+  }
+}

@@ -1,0 +1,8 @@
+apiVersion: v1
+metadata:
+  name: astro-fabric-app
+  displayName: Astro Fabric App
+  description: An unstyled Astro starting point for Fabric Apps.
+entries:
+  - name: api-service
+    path: .

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.env*
+!.env.example
+rayfin/.env*
+rayfin/.temp/
+rayfin/.deployments.json
+rayfin/functions/local.settings.json
+*.tsbuildinfo
