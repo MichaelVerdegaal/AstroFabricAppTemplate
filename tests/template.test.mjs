@@ -16,7 +16,7 @@ const FULL_SHA_RE = /@[0-9a-f]{40}$/;
 const RELEASE_REF_RE = /AstroFabricAppTemplate\.git#(v\d+\.\d+\.\d+)/;
 const SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FRONTMATTER_RE = /^---\n([\s\S]*?)\n---\n/;
-const PROJECT_SKILLS = ["fabric-auth"];
+const PROJECT_SKILLS = ["fabric-auth", "dfg-design-system"];
 const ORGANIZATION_SKILLS = ["app-intake", "approved-data-use", "solution-review", "release-request", "handoff-and-support"];
 const SKILL_VERSION_RE = /^\s*version:\s*"?([\d.]+)"?\s*$/m;
 const GENERATED_TOKENS = join("src", "styles", "tokens.css");
@@ -106,9 +106,10 @@ test("Copilot skills follow the Agent Skills spec and are listed in AGENTS.md", 
 	assert.deepEqual(names, ["rayfin", ...PROJECT_SKILLS, ...ORGANIZATION_SKILLS].sort());
 	const agents = readText(template, "AGENTS.md");
 	for (const name of names) {
-		const text = readText(skillsDirectory, join(name, "SKILL.md"));
+		const text = readText(skillsDirectory, join(name, "SKILL.md")).replaceAll("\r\n", "\n");
 		const frontmatter = parseYaml(text.match(FRONTMATTER_RE)?.[1] ?? "");
 		assert.equal(frontmatter.name, name, `${name}: name must match its directory`);
+		assert.ok(text.replace(FRONTMATTER_RE, "").trim(), `${name}: missing skill instructions`);
 		assert.match(name, SKILL_NAME_RE);
 		assert.ok(name.length <= 64, name);
 		assert.ok(frontmatter.description?.length > 0 && frontmatter.description.length <= 1024, `${name}: description length`);

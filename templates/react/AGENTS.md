@@ -33,6 +33,7 @@
 
 ## Design tokens
 
+- Use the `dfg-design-system` skill when designing or reviewing a page, component, chart or CSS change.
 - Use the shipped DFG export for color and spacing. Prefer semantic roles (`--dfg-color-text-default`, `--dfg-color-surface-default`, `--dfg-color-text-danger`) over palette values. Do not hand-edit `src/styles/dfg.css` or `src/styles/dfg-dark.css`; rebuild and copy them from the DFG Design System.
 - Keep light as the default. The experimental dark overrides apply only with `data-theme="dark"` on `<html>`; do not enable them automatically.
 - For typography, radii, border widths, shadows, and durations, use the app-local tokens in `tokens/`. Style Dictionary builds them into `src/styles/tokens.css` via `npm run tokens`, which `dev`, `check`, and `build` run first. Never edit or commit that file.

@@ -99,6 +99,7 @@ The CLI installs managed core, connector, and functions agent skills in `.agents
 
 - `rayfin`: Rayfin platform rules, a copy of the skill the Rayfin CLI manages in `.agents/skills/rayfin/`.
 - `fabric-auth`: sign-in, sessions, redirect URIs, data permissions and anonymous access, with troubleshooting.
+- [`dfg-design-system`](.github/skills/dfg-design-system/SKILL.md): choose brand treatments, lay out pages and charts, and check accessibility in a Fabric embed.
 - `app-intake`, `approved-data-use`, `solution-review`, `release-request`, `handoff-and-support`: example organization skills, based on Microsoft's guide to [developing Fabric apps with AI coding agents](https://learn.microsoft.com/en-us/fabric/apps/ai-agent-development-for-apps). Adapt the risk tiers, approvers and stop conditions to your organization.
 
 The organization skills share one record, `docs/app-profile.md`: goal, owners, risk tier, approved data sources, write actions and pending reviews. `app-intake` creates it from `.github/skills/app-intake/assets/app-profile.md` on the first request.
