@@ -16,6 +16,7 @@ const FULL_SHA_RE = /@[0-9a-f]{40}$/;
 const RELEASE_REF_RE = /AstroFabricAppTemplate\.git#(v\d+\.\d+\.\d+)/;
 const SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FRONTMATTER_RE = /^---\n([\s\S]*?)\n---\n/;
+const PROJECT_SKILLS = ["fabric-auth"];
 const ORGANIZATION_SKILLS = ["app-intake", "approved-data-use", "solution-review", "release-request", "handoff-and-support"];
 const SKILL_VERSION_RE = /^\s*version:\s*"?([\d.]+)"?\s*$/m;
 const GENERATED_TOKENS = join("src", "styles", "tokens.css");
@@ -89,7 +90,7 @@ test("Copilot skill matches the Rayfin CLI's bundled skill version", () => {
 test("Copilot skills follow the Agent Skills spec and are listed in AGENTS.md", () => {
 	const skillsDirectory = join(template, ".github", "skills");
 	const names = readdirSync(skillsDirectory).sort();
-	assert.deepEqual(names, ["rayfin", ...ORGANIZATION_SKILLS].sort());
+	assert.deepEqual(names, ["rayfin", ...PROJECT_SKILLS, ...ORGANIZATION_SKILLS].sort());
 	const agents = readText(template, "AGENTS.md");
 	for (const name of names) {
 		const text = readText(skillsDirectory, join(name, "SKILL.md"));
@@ -99,9 +100,23 @@ test("Copilot skills follow the Agent Skills spec and are listed in AGENTS.md", 
 		assert.ok(name.length <= 64, name);
 		assert.ok(frontmatter.description?.length > 0 && frontmatter.description.length <= 1024, `${name}: description length`);
 		assert.ok(text.split("\n").length < 500, `${name}: keep SKILL.md under 500 lines`);
-		if (ORGANIZATION_SKILLS.includes(name)) assert.match(agents, new RegExp("`" + name + "`"), `${name} missing from AGENTS.md`);
+		if (name !== "rayfin") assert.match(agents, new RegExp("`" + name + "`"), `${name} missing from AGENTS.md`);
 	}
 	assert.ok(existsSync(join(skillsDirectory, "app-intake", "assets", "app-profile.md")));
+});
+
+test("protected content renders inside the auth gate", () => {
+	const app = readText(template, "src/App.tsx");
+	assert.match(app, /<AuthProvider>[\s\S]*<AuthGate[\s\S]*<\/AuthGate>[\s\S]*<\/AuthProvider>/);
+	const rayfin = readText(template, "src/lib/rayfin.ts");
+	assert.match(rayfin, /^import \{[^}]*initEmbeddedAuth[^}]*\} from "@microsoft\/rayfin-auth-provider-fabric";$/m, "provider must be imported statically");
+	for (const file of listFiles(join(template, "src"))) {
+		const text = readText(join(template, "src"), file);
+		assert.doesNotMatch(text, /import\(\s*["']@microsoft\/rayfin-auth-provider-fabric/, `${file}: no lazy provider import`);
+		assert.doesNotMatch(text, /onAuthStateChange|@azure\/msal/, file);
+	}
+	const gate = readText(template, "src/auth/AuthProvider.tsx");
+	assert.match(gate, /import\.meta\.env\.DEV && !isRayfinConfigured\(\)/, "local preview must stay development-only");
 });
 
 test("lockfile matches the template's package.json", () => {
@@ -173,7 +188,7 @@ for (const directory of (process.env.SMOKE_DIRS ?? "").split(delimiter).filter(B
 		}
 		assert.ok(existsSync(join(directory, "package-lock.json")));
 		assert.ok(existsSync(join(directory, ".github", "workflows", "deploy.yml")));
-		for (const name of ORGANIZATION_SKILLS) assert.ok(existsSync(join(directory, ".github", "skills", name, "SKILL.md")), name);
+		for (const name of [...PROJECT_SKILLS, ...ORGANIZATION_SKILLS]) assert.ok(existsSync(join(directory, ".github", "skills", name, "SKILL.md")), name);
 		assert.equal(readdirSync(directory).some((name) => name.startsWith(".env.") && name !== ".env.example"), false);
 		assert.match(readText(directory, GENERATED_TOKENS), /--color-accent-default:/);
 		const built = listFiles(join(directory, "dist")).filter((file) => /\.(html|css)$/.test(file));

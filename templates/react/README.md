@@ -33,16 +33,20 @@ Token sources are [DTCG](https://www.designtokens.org/) JSON files in `tokens/`.
 
 The shipped values are neutral placeholders. Replace them with your design system's values, keeping the file layout, or point `source` in `style-dictionary.config.json` at another token set. To also produce a JavaScript module (for example, for chart colors in components), add a platform with the `js` transform group and `javascript/es6` format to that config.
 
-## Wire your frontend to Fabric
+## Sign-in
 
-In `src/lib/rayfin.ts`:
+Sign-in is wired already. `src/App.tsx` wraps the app in `AuthProvider` and `AuthGate`:
 
-- `getRayfinClient()` returns the shared, connector-capable client.
-- `initializeFabricSession()` attempts silent embedded sign-in, returning false outside an authenticated embed.
-- `signInWithFabric()` belongs directly in a click handler for popup sign-in, never in an effect.
-- `getRayfinClient().auth.signOut()` signs out; `auth.onSessionChange()` lets your UI respond to session changes.
+- `AuthProvider` (`src/auth/AuthProvider.tsx`) runs the embedded Fabric handoff once on startup, then tracks the session.
+- `AuthGate` (`src/auth/AuthGate.tsx`) shows a loading screen, a sign-in screen with **Sign in with Microsoft**, or a "not connected" screen, and renders its children only for signed-in users.
+- `useAuth()` gives components the current user (`state.user.email`) and `signOut()`.
+- `src/lib/rayfin.ts` holds the shared, connector-capable client and the Fabric helpers.
 
-Implement your own signed-out screen and auth gate before rendering protected content or making queries. The template supplies plumbing, not an auth UI or automatic gate. Call `initializeFabricSession()` once at startup, for example in an effect in `App`, and keep the session state in React state or context. Fabric SSO uses a postMessage handoff; no legacy callback page is included.
+Inside the Fabric portal, users sign in silently. Opened directly in a browser tab, the button opens the Fabric portal in a popup. Sign-in errors such as blocked pop-ups or missing access show as readable messages. Fabric SSO uses a postMessage handoff; no callback page is needed.
+
+Without Rayfin settings (a fresh `npm run dev`), the app shows a "not connected" screen. Development builds offer **Continue in local preview** to work on the UI without a user or data. Production builds never offer it.
+
+The `fabric-auth` skill in `.github/skills/` holds the rules and a troubleshooting table for sign-in, redirect URIs, sessions and data permissions. Read it, or ask Copilot to, before changing anything auth-related.
 
 After provisioning in an approved workspace, `npx rayfin env --framework vite` projects Rayfin's public settings into `.env.local`. `build:fabric` runs this projection before the token and static build. `.env.example` lists the five public variables. Never put credentials or tokens in public variables. Ordinary local checks/builds require none of these settings.
 
@@ -75,6 +79,7 @@ The CLI installs managed core, connector, and functions agent skills in `.agents
 `.github/skills/` holds the skills Copilot loads for this project:
 
 - `rayfin`: Rayfin platform rules, a copy of the skill the Rayfin CLI manages in `.agents/skills/rayfin/`.
+- `fabric-auth`: sign-in, sessions, redirect URIs, data permissions and anonymous access, with troubleshooting.
 - `app-intake`, `approved-data-use`, `solution-review`, `release-request`, `handoff-and-support`: example organization skills, based on Microsoft's guide to [developing Fabric apps with AI coding agents](https://learn.microsoft.com/en-us/fabric/apps/ai-agent-development-for-apps). Adapt the risk tiers, approvers and stop conditions to your organization.
 
 The organization skills share one record, `docs/app-profile.md`: goal, owners, risk tier, approved data sources, write actions and pending reviews. `app-intake` creates it from `.github/skills/app-intake/assets/app-profile.md` on the first request.
@@ -134,6 +139,7 @@ The workflow checks that the IDs are GUIDs, installs from the lockfile, runs the
 - `tokens/`: design token sources; `style-dictionary.config.json` controls the output.
 - `src/styles/tokens.css`: generated custom properties, not committed.
 - `src/lib/rayfin.ts`: shared client and browser auth helpers.
+- `src/auth/`: `AuthProvider`, `AuthGate` and `useAuth()`.
 - `rayfin/rayfin.yml`: service configuration, no source/deployment IDs.
 - `rayfin/data/schema.ts`: empty owned-data schema to extend when needed.
 - `.github/workflows/`: pull-request checks and Fabric deployment.
