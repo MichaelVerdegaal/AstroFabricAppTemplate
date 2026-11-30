@@ -1,28 +1,30 @@
-# Astro Fabric app
+# Fabric React app
 
 ## Start here
 
-- Read this file, then `.agents/skills/rayfin/SKILL.md` and relevant managed connector/functions skills.
+- Read this file, then `.github/skills/rayfin/SKILL.md` and the relevant managed connector/functions skills in `.agents/skills/`.
 - Read installed Rayfin package docs before changing API usage. Start with `node_modules/@microsoft/rayfin-guide/assets/docs/known-limitations.md` before entities or queries. Installed docs override these notes.
 - Run commands from the directory containing `rayfin/rayfin.yml`. Check Git status before editing.
 - Use npm for dependencies/scripts and `npx rayfin` for the CLI. Do not add Bun, pnpm, or Yarn lockfiles. Keep all `@microsoft/rayfin-*` versions aligned with the CLI. Node 22.12+ (22.x) or 24.x is required.
 
 ## Frontend
 
-- Astro static output only. No React, JSX/TSX, islands, or SSR adapter.
-- Do not assume a component library, charting library, formatting engine, or grid exists. Add dependencies only for a concrete requirement.
+- React 19 + TypeScript, built by Vite into a static single-page app (`dist/`). No SSR, server components, or Next.js.
+- No Tailwind, PostCSS frameworks, CSS-in-JS, or utility-class libraries. Style with CSS Modules (`Component.module.css` next to the component) and the design tokens. Global rules belong only in `src/styles/global.css`.
+- Do not assume a component library, router, charting library, formatting engine, or grid exists. Add dependencies only for a concrete requirement, and pin exact versions.
+- Function components and hooks only. Follow the hooks rules; `npm run check` runs ESLint with `eslint-plugin-react-hooks` and fails on violations.
+- Keep Fabric auth in `src/lib/rayfin.ts`. Call `initializeFabricSession()` once at startup (for example in an effect in the top-level component); call `signInWithFabric()` directly in a click handler, never in an effect. Build the app's own signed-out and authenticated UI before adding protected content.
+- Fetch data only after authentication. Never put credentials, sessions, tokens, connection strings, or secret values in source, HTML, or `VITE_*` variables.
+- Use semantic HTML, keyboard controls, visible focus, and responsive layouts without fixed body minimum widths. Data views need loading, empty, and real error states.
+- Put query factories in `src/queries/` when needed; parsing and shared formatting belong in `src/lib/`.
+- For semantic-model results, preserve source format strings across all displays; preserve BLANK rather than turning it into zero. Compute non-additive totals at the source's correct grain.
 
 ## Design tokens
 
 - Token sources are DTCG JSON in `tokens/`. Style Dictionary builds them into `src/styles/tokens.css` via `npm run tokens`, which `dev`, `check`, and `build` run first. Never edit or commit the generated CSS.
 - Style with `var(--token-name)`. Prefer semantic tokens (`--color-text-default`, `--color-surface`, `--color-status-danger`) over base palette tokens (`--color-neutral-900`). Do not hardcode colors, spacing, radii, font sizes, or shadows that a token covers.
-- Import `src/styles/tokens.css` once per page or in a shared layout.
+- `src/main.tsx` imports `tokens.css` once for the whole app. Do not import it again in components.
 - Need a value no token covers: add a token to the right file in `tokens/` (semantic tokens reference palette tokens with `{color.brand.500}` syntax), then run `npm run tokens`. Do not rename or remove existing tokens without checking every usage.
-- Keep Fabric auth in `src/lib/rayfin.ts`. Initialize embedded auth in browser scripts; invoke popup sign-in directly from a user gesture. Wire the app's own signed-out/authenticated UI before adding protected content.
-- Fetch data in browser scripts after authentication, never in Astro frontmatter. Never serialize credentials, sessions, tokens, connection strings, or secret values into HTML or `VITE_*`/`PUBLIC_*` variables.
-- Use semantic HTML, keyboard controls, visible focus, and responsive layouts without fixed body minimum widths. Data views need loading, empty, and real error states.
-- Put query factories in `src/queries/` when needed; parsing and shared formatting belong in `src/lib/`.
-- For semantic-model results, preserve source format strings across all displays; preserve BLANK rather than turning it into zero. Compute non-additive totals at the source's correct grain.
 
 ## Data and services
 
@@ -36,7 +38,7 @@
 
 ## Verification and deployment boundary
 
-- `npm run dev` starts Astro only, without backend provisioning. `npx rayfin dev` can provision on first run; require an approved target workspace first.
+- `npm run dev` starts the Vite dev server only, without backend provisioning. `npx rayfin dev` can provision on first run; require an approved target workspace first.
 - Run `npm run check` and `npm run build` after edits. Validate browser behavior at desktop and narrow embed/mobile sizes, including overflow, loading, empty, error, keyboard interactions, formatting, and app-origin console errors.
 - A successful local build does not prove SSO or connector access. For integration checks use an existing Fabric app's portal `devUri` flow and a permitted user. Never enter credentials or inspect tokens.
 - Do not provision or deploy without an explicit request and named target workspace. Run `npx rayfin up --dry-run --workspace "<workspace>"` first. Review existing-item changes before a real deployment; never use `--force` without approval of listed destructive operations.

@@ -1,8 +1,0 @@
-apiVersion: v1
-metadata:
-  name: astro-fabric-app
-  displayName: Astro Fabric App
-  description: An Astro starting point for Fabric Apps with Style Dictionary design tokens.
-entries:
-  - name: api-service
-    path: .

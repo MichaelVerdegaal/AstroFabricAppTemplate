@@ -2,18 +2,6 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "Template: scaffold and verify",
-			"type": "shell",
-			"command": "powershell",
-			"args": [
-				"-NoProfile",
-				"-File",
-				"scripts/smoke-test.ps1"
-			],
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
 			"label": "Template: install workspace",
 			"type": "shell",
 			"command": "npm install",
@@ -21,30 +9,9 @@
 			"problemMatcher": []
 		},
 		{
-			"label": "Template: final smoke (Node 24)",
+			"label": "Template: contract tests",
 			"type": "shell",
-			"command": "powershell",
-			"args": [
-				"-NoProfile",
-				"-File",
-				"scripts/smoke-test.ps1",
-				"-NodePath",
-				"${env:TEMP}/astro-fabric-node24/node.exe"
-			],
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Template: acceptance run",
-			"type": "shell",
-			"command": "powershell",
-			"args": [
-				"-NoProfile",
-				"-File",
-				"scripts/smoke-test.ps1",
-				"-NodePath",
-				"C:/Users/Michael.Verdegaal/AppData/Local/Temp/astro-fabric-node24/node.exe"
-			],
+			"command": "npm test",
 			"isBackground": false,
 			"problemMatcher": []
 		}

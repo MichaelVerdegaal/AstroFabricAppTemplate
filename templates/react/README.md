@@ -4,7 +4,7 @@ diataxis-type: guide
 
 # Build {{PROJECT_NAME}}
 
-Build your frontend with Astro static pages and browser TypeScript. Design tokens are included as CSS custom properties. No components, chart/grid library, React runtime, sample entities, or data sources are included.
+Build your frontend with React, TypeScript and Vite. Design tokens are included as CSS custom properties. No component library, router, chart/grid library, Tailwind, sample entities, or data sources are included.
 
 ## Get started
 
@@ -17,7 +17,7 @@ npm run build
 npm run dev
 ```
 
-Open `http://localhost:5173`. The starter page only applies the base font, colors, and spacing tokens; it does not sign in or load data. `dev` runs Astro only, without provisioning Fabric resources.
+Open `http://localhost:5173`. The starter page only applies the base font, colors, and spacing tokens; it does not sign in or load data. `dev` runs the Vite dev server only, without provisioning Fabric resources.
 
 ## Use the design tokens
 
@@ -29,22 +29,22 @@ Token sources are [DTCG](https://www.designtokens.org/) JSON files in `tokens/`.
 
 `npm run tokens` runs the build. `dev`, `check`, and `build` run it first through their `pre` scripts, so the CSS file is never stale. It is generated and ignored by Git: edit the JSON, never the CSS.
 
-`src/pages/index.astro` imports the CSS once. Import it the same way in each new page or in a shared layout. In styles, use the semantic tokens (`var(--color-surface)`, `var(--space-4)`) rather than the base palette or literal values. Semantic tokens reference the palette, so changing `color.brand.500` updates every token that points to it.
+`src/main.tsx` imports the CSS once for the whole app, followed by `src/styles/global.css` for base element styles. Style components with CSS Modules, such as `src/App.module.css`, and use the semantic tokens (`var(--color-surface)`, `var(--space-4)`) rather than the base palette or literal values. Semantic tokens reference the palette, so changing `color.brand.500` updates every token that points to it.
 
-The shipped values are neutral placeholders. Replace them with your design system's values, keeping the file layout, or point `source` in `style-dictionary.config.json` at another token set. To also produce a JavaScript module (for example, for chart colors in browser scripts), add a platform with the `js` transform group and `javascript/es6` format to that config.
+The shipped values are neutral placeholders. Replace them with your design system's values, keeping the file layout, or point `source` in `style-dictionary.config.json` at another token set. To also produce a JavaScript module (for example, for chart colors in components), add a platform with the `js` transform group and `javascript/es6` format to that config.
 
 ## Wire your frontend to Fabric
 
-Use browser `<script>` modules in `.astro` files, not frontmatter, for authentication and data access. In `src/lib/rayfin.ts`:
+In `src/lib/rayfin.ts`:
 
 - `getRayfinClient()` returns the shared, connector-capable client.
 - `initializeFabricSession()` attempts silent embedded sign-in, returning false outside an authenticated embed.
-- `signInWithFabric()` belongs directly in a user-gesture handler for popup sign-in.
+- `signInWithFabric()` belongs directly in a click handler for popup sign-in, never in an effect.
 - `getRayfinClient().auth.signOut()` signs out; `auth.onSessionChange()` lets your UI respond to session changes.
 
-Implement your own signed-out screen and auth gate before rendering protected content or making queries. The template supplies plumbing, not an auth UI or automatic page-level gate. Fabric SSO uses a postMessage handoff; no legacy callback page is included.
+Implement your own signed-out screen and auth gate before rendering protected content or making queries. The template supplies plumbing, not an auth UI or automatic gate. Call `initializeFabricSession()` once at startup, for example in an effect in `App`, and keep the session state in React state or context. Fabric SSO uses a postMessage handoff; no legacy callback page is included.
 
-After provisioning in an approved workspace, `npx rayfin env --framework vite` projects Rayfin's public settings into `.env.local`. `build:fabric` runs this projection before the token and static build because Astro is not assumed to be auto-detected by the CLI. `.env.example` lists the five public variables. Never put credentials or tokens in public variables. Ordinary local checks/builds require none of these settings.
+After provisioning in an approved workspace, `npx rayfin env --framework vite` projects Rayfin's public settings into `.env.local`. `build:fabric` runs this projection before the token and static build. `.env.example` lists the five public variables. Never put credentials or tokens in public variables. Ordinary local checks/builds require none of these settings.
 
 ## Connect your semantic model
 
@@ -68,13 +68,13 @@ Auth and protected static hosting are enabled. Like the built-in data app, owned
 - **Server-side functions:** read installed function docs and run `npx rayfin functions init`. It creates a package and enables the service. Replace scaffold samples with real functions; use the generated functions schema in the existing client. Configure local invocation routing according to the installed docs, and keep secrets server-side.
 - **Storage and Fabric deep links:** discover the supported package/configuration with `npx rayfin docs discover`, then follow its installed docs. Neither is preconfigured or verified here.
 
-The CLI installs managed core, connector, and functions agent skills. `AGENTS.md` adds Astro, design token, schema discovery, query correctness, formatting, and browser-validation rules. There is no prebuilt formatting engine or Playwright dependency.
+The CLI installs managed core, connector, and functions agent skills in `.agents/skills/`. The core `rayfin` skill is also committed at `.github/skills/rayfin/SKILL.md` for GitHub Copilot; after a CLI upgrade, copy the new `.agents/skills/rayfin/SKILL.md` over it. `AGENTS.md` adds React, design token, schema discovery, query correctness, formatting, and browser-validation rules. There is no prebuilt formatting engine or Playwright dependency.
 
 ## Validate and deploy
 
 Run `npm run check` and `npm run build`, then inspect your frontend in a browser at desktop and narrow/mobile widths. Check keyboard interaction, overflow, loading/empty/error states, formatting, and app-origin console errors.
 
-Fabric integration requires an existing app item in an approved workspace. Start Astro and open that item in the Fabric portal, adding a `devUri` query parameter pointing to `http://localhost:5173`. Browser local-network permissions may need approval. Do not weaken production browser security. Frontend preview does not prove SSO or connector access.
+Fabric integration requires an existing app item in an approved workspace. Start `npm run dev` and open that item in the Fabric portal, adding a `devUri` query parameter pointing to `http://localhost:5173`. Browser local-network permissions may need approval. Do not weaken production browser security. Frontend preview does not prove SSO or connector access.
 
 Deployment changes Fabric resources. Confirm the workspace, generated `rayfin.yml` name/id, and existing-item policy first:
 
@@ -88,14 +88,16 @@ Verify SSO and each live-data interaction through the Fabric portal with a permi
 
 ## Project structure and scripts
 
-- `src/pages/index.astro`: replace the starting page.
+- `src/App.tsx`, `src/App.module.css`: replace the starting page.
+- `src/main.tsx`: React entry point; imports tokens and global styles.
+- `src/styles/global.css`: base element styles.
 - `tokens/`: design token sources; `style-dictionary.config.json` controls the output.
 - `src/styles/tokens.css`: generated custom properties, not committed.
 - `src/lib/rayfin.ts`: shared client and browser auth helpers.
 - `rayfin/rayfin.yml`: service configuration, no source/deployment IDs.
 - `rayfin/data/schema.ts`: empty owned-data schema to extend when needed.
-- `AGENTS.md`: project-specific rules; `.agents/skills/` is managed by the CLI.
+- `AGENTS.md`: project-specific rules; `.agents/skills/` is managed by the CLI; `.github/skills/rayfin/` is a committed copy for Copilot.
 
-`tokens` builds the design tokens and runs before `dev`, `check`, and `build`; `dev` serves Astro; `check` checks Astro and compiles backend schemas; `build` emits static files; `build:fabric` projects public runtime settings then builds; `preview` serves the built output.
+`tokens` builds the design tokens and runs before `dev`, `check`, and `build`; `dev` serves the app with hot reload; `check` type-checks the app and backend schemas, then runs ESLint; `build` type-checks and emits static files to `dist/`; `build:fabric` projects public runtime settings then builds; `preview` serves the built output.
 
 [Microsoft's template workflow](https://learn.microsoft.com/en-us/fabric/apps/author-templates) describes how this app was scaffolded. Read [Fabric SSO guidance](https://learn.microsoft.com/en-us/fabric/apps/fabric-authentication) before changing authentication.

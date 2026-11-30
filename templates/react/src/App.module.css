@@ -1,0 +1,7 @@
+.page {
+	padding: var(--space-6);
+}
+
+.lead {
+	color: var(--color-text-muted);
+}

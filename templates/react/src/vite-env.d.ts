@@ -1,4 +1,4 @@
-/// <reference types="astro/client" />
+/// <reference types="vite/client" />
 
 interface ImportMetaEnv {
 	readonly VITE_RAYFIN_API_URL?: string;
