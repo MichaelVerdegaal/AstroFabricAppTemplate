@@ -9,7 +9,8 @@
         "templates/react"
     ],
     "scripts": {
-        "test": "node --test tests/template.test.mjs"
+        "test": "node --test tests/template.test.mjs",
+        "lock:template": "node scripts/lock-template.mjs"
     },
     "devDependencies": {
         "@microsoft/rayfin-cli": "1.36.2",

@@ -1,0 +1,9 @@
+# Copy to ~/.rayfin/template-registries.yml (or merge into an existing one) to scaffold with:
+#   npx rayfin init my-app -t fabric-react
+# Update ref when a new release tag is published.
+registries:
+  - name: fabric-react
+    displayName: Fabric React App
+    description: React + Vite Fabric app with Fabric SSO, design tokens, Copilot guidance and GitHub workflows
+    url: https://github.com/MichaelVerdegaal/AstroFabricAppTemplate.git
+    ref: "v2.0.0"
