@@ -5,7 +5,7 @@
 - Read this file, then `.github/skills/rayfin/SKILL.md` and the relevant managed connector/functions skills in `.agents/skills/`.
 - Read installed Rayfin package docs before changing API usage. Start with `node_modules/@microsoft/rayfin-guide/assets/docs/known-limitations.md` before entities or queries. Installed docs override these notes.
 - Run commands from the directory containing `rayfin/rayfin.yml`. Check Git status before editing.
-- Use npm for dependencies/scripts and `npx rayfin` for the CLI. Do not add Bun, pnpm, or Yarn lockfiles. Keep all `@microsoft/rayfin-*` versions aligned with the CLI. Node 22.12+ (22.x) or 24.x is required.
+- Use npm for dependencies/scripts and `npx rayfin` for the CLI. Commit `package-lock.json` with every dependency change; CI installs with `npm ci` and fails when it is out of sync. Do not add Bun, pnpm, or Yarn lockfiles. Keep all `@microsoft/rayfin-*` versions aligned with the CLI. Node 22.12+ (22.x) or 24.x is required.
 
 ## Frontend
 
@@ -41,5 +41,6 @@
 - `npm run dev` starts the Vite dev server only, without backend provisioning. `npx rayfin dev` can provision on first run; require an approved target workspace first.
 - Run `npm run check` and `npm run build` after edits. Validate browser behavior at desktop and narrow embed/mobile sizes, including overflow, loading, empty, error, keyboard interactions, formatting, and app-origin console errors.
 - A successful local build does not prove SSO or connector access. For integration checks use an existing Fabric app's portal `devUri` flow and a permitted user. Never enter credentials or inspect tokens.
+- Production deploys go through `.github/workflows/deploy.yml` and its GitHub environments. Do not change workflows, environment names, deployment targets, or the `force` handling, and do not add secrets to files, unless the user explicitly asks; these changes need review by the platform team.
 - Do not provision or deploy without an explicit request and named target workspace. Run `npx rayfin up --dry-run --workspace "<workspace>"` first. Review existing-item changes before a real deployment; never use `--force` without approval of listed destructive operations.
 - Report browser, Fabric SSO, live-data, and deployment checks as not tested unless actually run.

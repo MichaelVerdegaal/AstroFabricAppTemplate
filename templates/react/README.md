@@ -82,9 +82,32 @@ Deployment changes Fabric resources. Confirm the workspace, generated `rayfin.ym
 npx rayfin up --dry-run --workspace "<workspace-name>"
 ```
 
-After reviewing the target and changes, deploy with `npx rayfin up --workspace "<workspace-name>"`, then check `npx rayfin up status`. Never use `--force` without approving the listed destructive changes. `npx rayfin dev` can also provision on first run and is not the same as frontend-only `npm run dev`.
+Use a manual deploy only for your own development workspace; shared and production targets go through the GitHub workflow below. After reviewing the target and changes, deploy with `npx rayfin up --workspace "<workspace-name>"`, then check `npx rayfin up status`. Never use `--force` without approving the listed destructive changes. `npx rayfin dev` can also provision on first run and is not the same as frontend-only `npm run dev`.
 
 Verify SSO and each live-data interaction through the Fabric portal with a permitted user. Compare results to the source. Connector setup, optional services, portal preview, deployment, and live auth/data are environment-dependent and were not exercised by the template's static checks.
+
+## Deploy with GitHub Actions
+
+Two workflows ship in `.github/workflows/`:
+
+- `ci.yml` runs on every pull request and push to `main`: `npm ci`, `npm run check`, `npm run build`. It uses no secrets.
+- `deploy.yml` deploys to Fabric. A push to `main` deploys to `development`. A manual run (**Actions** > **Deploy to Fabric** > **Run workflow**) can target `development` or `production`. Production runs only from `main`.
+
+The workflow reads each target from a GitHub environment, never from free-text input. Before the first run, an administrator creates two environments under **Settings** > **Environments**, `development` and `production`. Each one needs:
+
+| Kind | Name | Value |
+| --- | --- | --- |
+| Secret | `CLIENT_ID` | Service principal application (client) ID |
+| Secret | `TENANT_ID` | Directory (tenant) ID |
+| Secret | `CLIENT_SECRET` | Service principal client secret |
+| Variable | `FABRIC_WORKSPACE_ID` | Target workspace GUID |
+| Variable | `FABRIC_ITEM_NAME` | Optional Fabric item name; defaults to the `id` in `rayfin/rayfin.yml` |
+
+Give `production` required reviewers, prevent self-review, and limit its deployment branches to `main`. Use a separate service principal per environment with Contributor access on that workspace only, and make sure the Fabric tenant allows service principals to use Fabric APIs. The workspaces must already exist.
+
+The workflow checks that the IDs are GUIDs, installs from the lockfile, runs the checks, signs in, runs `rayfin up`, then `rayfin up status`. The run summary records the commit, workspace, and run link. Runs for one target wait for each other and are never cancelled, because a cancelled run can leave a schema change half applied. The **force** checkbox passes `--force` to allow destructive schema changes; it only works on a manual run. Review the planned operations first, for example with a local `npx rayfin up --dry-run`.
+
+`rayfin/.deployments.json` is not committed, so each run finds the Fabric item by workspace and item name. `--yes` makes the run reuse an existing item with the same name.
 
 ## Project structure and scripts
 
@@ -96,6 +119,8 @@ Verify SSO and each live-data interaction through the Fabric portal with a permi
 - `src/lib/rayfin.ts`: shared client and browser auth helpers.
 - `rayfin/rayfin.yml`: service configuration, no source/deployment IDs.
 - `rayfin/data/schema.ts`: empty owned-data schema to extend when needed.
+- `.github/workflows/`: pull-request checks and Fabric deployment.
+- `package-lock.json`: locked dependency versions; commit it and keep it in sync.
 - `AGENTS.md`: project-specific rules; `.agents/skills/` is managed by the CLI; `.github/skills/rayfin/` is a committed copy for Copilot.
 
 `tokens` builds the design tokens and runs before `dev`, `check`, and `build`; `dev` serves the app with hot reload; `check` type-checks the app and backend schemas, then runs ESLint; `build` type-checks and emits static files to `dist/`; `build:fabric` projects public runtime settings then builds; `preview` serves the built output.

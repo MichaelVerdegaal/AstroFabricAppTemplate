@@ -11,6 +11,9 @@ const SOURCE_ID_RE = /\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/i;
 const FORBIDDEN_DEPENDENCY_RE = /tailwind|postcss|astro|styled-components|emotion/i;
 const TAILWIND_RE = /@tailwind|@import\s+["']tailwindcss/;
 const SKILL_PATH = join(".github", "skills", "rayfin", "SKILL.md");
+const ACTION_PIN_RE = /^\s*-?\s*uses:\s*(\S+)/gm;
+const FULL_SHA_RE = /@[0-9a-f]{40}$/;
+const RELEASE_REF_RE = /AstroFabricAppTemplate\.git#(v\d+\.\d+\.\d+)/;
 const SKILL_VERSION_RE = /^\s*version:\s*"?([\d.]+)"?\s*$/m;
 const GENERATED_TOKENS = join("src", "styles", "tokens.css");
 
@@ -46,7 +49,7 @@ test("payload stays clean, source-free and Tailwind-free", () => {
 		assert.equal(SOURCE_ID_RE.test(text), false, file);
 		if (file.endsWith(".css")) assert.doesNotMatch(text, TAILWIND_RE, file);
 		assert.notEqual(file, GENERATED_TOKENS, "generated tokens must not ship in the payload");
-		assert.doesNotMatch(file, /(^|[\\/])(bun\.lockb?|package-lock\.json)$/, file);
+		assert.doesNotMatch(file, /(^|[\\/])(bun\.lockb?|yarn\.lock|pnpm-lock\.yaml)$/, file);
 	}
 	const manifest = JSON.parse(readText(template, "package.json"));
 	for (const [name, version] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })) {
@@ -80,6 +83,43 @@ test("Copilot skill matches the Rayfin CLI's bundled skill version", () => {
 	assert.equal(shipped.match(SKILL_VERSION_RE)?.[1], bundled.match(SKILL_VERSION_RE)?.[1], "update .github/skills/rayfin/SKILL.md after a CLI upgrade");
 });
 
+test("lockfile matches the template's package.json", () => {
+	const manifest = JSON.parse(readText(template, "package.json"));
+	const lock = JSON.parse(readText(template, "package-lock.json"));
+	const locked = lock.packages[""];
+	assert.deepEqual(locked.dependencies, manifest.dependencies, "run npm run lock:template");
+	assert.deepEqual(locked.devDependencies, manifest.devDependencies, "run npm run lock:template");
+	for (const [name, version] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })) {
+		assert.equal(lock.packages[`node_modules/${name}`]?.version, version, `${name} in package-lock.json`);
+	}
+});
+
+test("GitHub workflows use locked installs, pinned actions and serialized deploys", () => {
+	for (const name of ["ci.yml", "deploy.yml"]) {
+		const text = readText(template, join(".github", "workflows", name));
+		parseYaml(text);
+		assert.match(text, /run: npm ci$/m, name);
+		assert.doesNotMatch(text, /npm install -g|@microsoft\/rayfin-cli@latest/, name);
+		for (const [, action] of text.matchAll(ACTION_PIN_RE)) assert.match(action, FULL_SHA_RE, `${name}: ${action}`);
+	}
+	const deploy = parseYaml(readText(template, ".github/workflows/deploy.yml"));
+	const job = deploy.jobs.deploy;
+	assert.equal(job.concurrency["cancel-in-progress"], false);
+	assert.match(job.environment, /inputs\.environment/);
+	assert.deepEqual(deploy.on.workflow_dispatch.inputs.environment.options, ["development", "production"]);
+	assert.match(job.if, /refs\/heads\/main/);
+	assert.deepEqual(deploy.permissions, { contents: "read" });
+});
+
+test("registry entry and README pin the same release", () => {
+	const registry = parseYaml(readText(root, "registry/template-registries.yml"));
+	const [entry] = registry.registries;
+	const pinned = readText(root, "README.md").match(RELEASE_REF_RE)?.[1];
+	assert.ok(pinned, "README scaffold command must pin a release tag");
+	assert.equal(entry.ref, pinned);
+	assert.equal(entry.url, "https://github.com/MichaelVerdegaal/AstroFabricAppTemplate.git");
+});
+
 test("auth and hosting are enabled without unused services", () => {
 	const config = parseYaml(readText(template, "rayfin/rayfin.yml"));
 	assert.equal(config.services.auth.enabled, true);
@@ -111,6 +151,7 @@ for (const directory of (process.env.SMOKE_DIRS ?? "").split(delimiter).filter(B
 			assert.equal(existsSync(join(directory, excluded)), false, excluded);
 		}
 		assert.ok(existsSync(join(directory, "package-lock.json")));
+		assert.ok(existsSync(join(directory, ".github", "workflows", "deploy.yml")));
 		assert.equal(readdirSync(directory).some((name) => name.startsWith(".env.") && name !== ".env.example"), false);
 		assert.match(readText(directory, GENERATED_TOKENS), /--color-accent-default:/);
 		const built = listFiles(join(directory, "dist")).filter((file) => /\.(html|css)$/.test(file));
