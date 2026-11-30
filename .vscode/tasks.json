@@ -16,7 +16,7 @@
 		{
 			"label": "Template: install workspace",
 			"type": "shell",
-			"command": "bun install",
+			"command": "npm install",
 			"isBackground": false,
 			"problemMatcher": []
 		},

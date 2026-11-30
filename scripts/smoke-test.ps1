@@ -9,7 +9,6 @@ $repo = Split-Path $PSScriptRoot -Parent
 if (!$OutputDirectory) { $OutputDirectory = Join-Path (Split-Path $repo -Parent) "test" }
 if (!$TemplateSource) { $TemplateSource = $repo }
 $node = (Get-Command $NodePath).Source
-$bun = (Get-Command bun).Source
 $npmDirectory = Split-Path (Get-Command npm.cmd).Source -Parent
 $npxScript = Join-Path $npmDirectory "node_modules/npm/bin/npx-cli.js"
 $npmScript = Join-Path $npmDirectory "node_modules/npm/bin/npm-cli.js"
@@ -36,24 +35,17 @@ function Invoke-Checked {
 }
 
 Invoke-Checked $node @("--version") $repo "node"
-Invoke-Checked $bun @("install") $repo "tooling-install"
+Invoke-Checked $node @($npmScript, "install", "--no-audit", "--no-fund") $repo "tooling-install"
 
-$bunName = "bun-$runId"
-$npmName = "npm-$runId"
-Invoke-Checked $bun @("x", "--package", "@microsoft/rayfin-cli@1.36.2", "rayfin", "init", $bunName, "-t", $TemplateSource, "--template-name", "api-service", "--yes", "--skip-install") $OutputDirectory "bun-scaffold"
-Invoke-Checked $node @($npxScript, "--yes", "--package", "@microsoft/rayfin-cli@1.36.2", "rayfin", "init", $npmName, "-t", $TemplateSource, "--template-name", "api-service", "--yes") $OutputDirectory "npm-scaffold"
+$appName = "npm-$runId"
+Invoke-Checked $node @($npxScript, "--yes", "--package", "@microsoft/rayfin-cli@1.36.2", "rayfin", "init", $appName, "-t", $TemplateSource, "--template-name", "api-service", "--yes") $OutputDirectory "scaffold"
 
-$bunApp = Join-Path $OutputDirectory $bunName
-$npmApp = Join-Path $OutputDirectory $npmName
-Invoke-Checked $bun @("install") $bunApp "bun-install"
+$app = Join-Path $OutputDirectory $appName
 # The scaffold parent can report success after a failed child install.
-Invoke-Checked $node @($npmScript, "install", "--no-audit", "--no-fund") $npmApp "npm-install-verify"
-Invoke-Checked $bun @("run", "check") $bunApp "bun-check"
-Invoke-Checked $bun @("run", "build") $bunApp "bun-build"
-Invoke-Checked $node @($npmScript, "run", "check") $npmApp "npm-check"
-Invoke-Checked $node @($npmScript, "run", "build") $npmApp "npm-build"
-$env:ASTRO_SMOKE_DIRS = "$bunApp;$npmApp"
-Invoke-Checked $bun @("test") $repo "contracts"
-Write-Output "Bun app: $bunApp"
-Write-Output "npm app: $npmApp"
+Invoke-Checked $node @($npmScript, "install", "--no-audit", "--no-fund") $app "install-verify"
+Invoke-Checked $node @($npmScript, "run", "check") $app "check"
+Invoke-Checked $node @($npmScript, "run", "build") $app "build"
+$env:ASTRO_SMOKE_DIRS = $app
+Invoke-Checked $node @($npmScript, "test") $repo "contracts"
+Write-Output "App: $app"
 Write-Output "Fabric provisioning, deployment, auth and live connectors were not tested."

@@ -4,20 +4,34 @@ diataxis-type: guide
 
 # Build {{PROJECT_NAME}}
 
-Build your frontend with Astro static pages and browser TypeScript. No components, design system, chart/grid library, React runtime, sample entities, or data sources are included.
+Build your frontend with Astro static pages and browser TypeScript. Design tokens are included as CSS custom properties. No components, chart/grid library, React runtime, sample entities, or data sources are included.
 
 ## Get started
 
-Use Bun plus Node 22.12+ within 22.x or Node 24.x, with npm installed for Rayfin's internal operations.
+Use Node 22.12+ within 22.x or Node 24.x, with npm.
 
 ```sh
-bun install
-bun run check
-bun run build
-bun run dev
+npm install
+npm run check
+npm run build
+npm run dev
 ```
 
-Open `http://localhost:5173`. The starter page is intentionally unstyled and does not sign in or load data. `dev` runs Astro only, without provisioning Fabric resources. If the CLI installed with npm, keep `package-lock.json` for npm or remove that generated lockfile before adopting Bun; do not maintain both lockfiles.
+Open `http://localhost:5173`. The starter page only applies the base font, colors, and spacing tokens; it does not sign in or load data. `dev` runs Astro only, without provisioning Fabric resources.
+
+## Use the design tokens
+
+Token sources are [DTCG](https://www.designtokens.org/) JSON files in `tokens/`. [Style Dictionary](https://styledictionary.com/) builds them into `src/styles/tokens.css`, one `:root` custom property per token:
+
+- `tokens/color.json`: base palette, then semantic tokens such as `--color-text-default`, `--color-accent-default`, `--color-status-danger`.
+- `tokens/typography.json`: font families, sizes, weights, line heights.
+- `tokens/layout.json`: spacing scale, radii, border widths, shadows, durations.
+
+`npm run tokens` runs the build. `dev`, `check`, and `build` run it first through their `pre` scripts, so the CSS file is never stale. It is generated and ignored by Git: edit the JSON, never the CSS.
+
+`src/pages/index.astro` imports the CSS once. Import it the same way in each new page or in a shared layout. In styles, use the semantic tokens (`var(--color-surface)`, `var(--space-4)`) rather than the base palette or literal values. Semantic tokens reference the palette, so changing `color.brand.500` updates every token that points to it.
+
+The shipped values are neutral placeholders. Replace them with your design system's values, keeping the file layout, or point `source` in `style-dictionary.config.json` at another token set. To also produce a JavaScript module (for example, for chart colors in browser scripts), add a platform with the `js` transform group and `javascript/es6` format to that config.
 
 ## Wire your frontend to Fabric
 
@@ -30,18 +44,18 @@ Use browser `<script>` modules in `.astro` files, not frontmatter, for authentic
 
 Implement your own signed-out screen and auth gate before rendering protected content or making queries. The template supplies plumbing, not an auth UI or automatic page-level gate. Fabric SSO uses a postMessage handoff; no legacy callback page is included.
 
-After provisioning in an approved workspace, `bunx rayfin env --framework vite` projects Rayfin's public settings into `.env.local`. `build:fabric` runs this projection before the static build because Astro is not assumed to be auto-detected by the CLI. `.env.example` lists the five public variables. Never put credentials or tokens in public variables. Ordinary local checks/builds require none of these settings.
+After provisioning in an approved workspace, `npx rayfin env --framework vite` projects Rayfin's public settings into `.env.local`. `build:fabric` runs this projection before the token and static build because Astro is not assumed to be auto-detected by the CLI. `.env.example` lists the five public variables. Never put credentials or tokens in public variables. Ordinary local checks/builds require none of these settings.
 
 ## Connect your semantic model
 
 Obtain the source workspace and model item IDs from the app owner. The tenant must allow Semantic Model Execute Queries; users need Build and Read permissions on the model.
 
 ```sh
-bunx rayfin connector search --workspace-id <workspace-id> --type fabric-semanticmodel --json
-bunx rayfin connector add --type fabric-semanticmodel --workspace-id <workspace-id> --item-id <model-item-id> --name semanticModel --operations executeQuery
+npx rayfin connector search --workspace-id <workspace-id> --type fabric-semanticmodel --json
+npx rayfin connector add --type fabric-semanticmodel --workspace-id <workspace-id> --item-id <model-item-id> --name semanticModel --operations executeQuery
 ```
 
-Use `bun add` with the exact packages and versions the CLI prints. Keep the generated connector version and delegated auth. Update `src/lib/rayfin.ts` using [Microsoft's connector client example](https://learn.microsoft.com/en-us/fabric/apps/data-apps-template#connect-the-template-to-the-semantic-model): import the generated schema/config, replace the empty connector schema, register the config, and supply `semanticModel: fabricSemanticModel()` in the client's second constructor argument. Keep one shared client and the existing auth flow.
+Use `npm install` with the exact packages and versions the CLI prints. Keep the generated connector version and delegated auth. Update `src/lib/rayfin.ts` using [Microsoft's connector client example](https://learn.microsoft.com/en-us/fabric/apps/data-apps-template#connect-the-template-to-the-semantic-model): import the generated schema/config, replace the empty connector schema, register the config, and supply `semanticModel: fabricSemanticModel()` in the client's second constructor argument. Keep one shared client and the existing auth flow.
 
 Discover metadata before writing DAX, beginning with scope and then relevant tables, columns, measures, and relationships. Put query factories in `src/queries/` when needed. Submit queries through `client.connectors.semanticModel.executeQuery()`, check `status === "success"` before reading tables, and surface error category/message otherwise. Bound results, aggregate at source, and reuse successful results. Do not replace errors with fake rows. Preserve source format strings consistently in your own visuals and grids.
 
@@ -51,35 +65,37 @@ Auth and protected static hosting are enabled. Like the built-in data app, owned
 
 - **Lakehouse, warehouse, SQL database:** use the appropriate delegated connector, generated metadata, explicit entity permissions, and the same client. See [connectors](https://learn.microsoft.com/en-us/fabric/apps/connectors).
 - **App-owned data:** read installed data/permission docs; define real entities in `rayfin/data/`, register them in `schema.ts`, and enable data with `dialect: mssql`. Add explicit permissions and maximum text lengths. Update `AppSchema` rather than adding a second client.
-- **Server-side functions:** read installed function docs and run `bunx rayfin functions init`. It creates a package and enables the service. Replace scaffold samples with real functions; use the generated functions schema in the existing client. Configure local invocation routing according to the installed docs, and keep secrets server-side.
-- **Storage and Fabric deep links:** discover the supported package/configuration with `bunx rayfin docs discover`, then follow its installed docs. Neither is preconfigured or verified here.
+- **Server-side functions:** read installed function docs and run `npx rayfin functions init`. It creates a package and enables the service. Replace scaffold samples with real functions; use the generated functions schema in the existing client. Configure local invocation routing according to the installed docs, and keep secrets server-side.
+- **Storage and Fabric deep links:** discover the supported package/configuration with `npx rayfin docs discover`, then follow its installed docs. Neither is preconfigured or verified here.
 
-The CLI installs managed core, connector, and functions agent skills. `AGENTS.md` adds Astro, schema discovery, query correctness, formatting, and browser-validation rules. There is no prebuilt formatting engine or Playwright dependency.
+The CLI installs managed core, connector, and functions agent skills. `AGENTS.md` adds Astro, design token, schema discovery, query correctness, formatting, and browser-validation rules. There is no prebuilt formatting engine or Playwright dependency.
 
 ## Validate and deploy
 
-Run `bun run check` and `bun run build`, then inspect your frontend in a browser at desktop and narrow/mobile widths. Check keyboard interaction, overflow, loading/empty/error states, formatting, and app-origin console errors.
+Run `npm run check` and `npm run build`, then inspect your frontend in a browser at desktop and narrow/mobile widths. Check keyboard interaction, overflow, loading/empty/error states, formatting, and app-origin console errors.
 
 Fabric integration requires an existing app item in an approved workspace. Start Astro and open that item in the Fabric portal, adding a `devUri` query parameter pointing to `http://localhost:5173`. Browser local-network permissions may need approval. Do not weaken production browser security. Frontend preview does not prove SSO or connector access.
 
 Deployment changes Fabric resources. Confirm the workspace, generated `rayfin.yml` name/id, and existing-item policy first:
 
 ```sh
-bunx rayfin up --dry-run --workspace "<workspace-name>"
+npx rayfin up --dry-run --workspace "<workspace-name>"
 ```
 
-After reviewing the target and changes, deploy with `bunx rayfin up --workspace "<workspace-name>"`, then check `bunx rayfin up status`. Never use `--force` without approving the listed destructive changes. `bunx rayfin dev` can also provision on first run and is not the same as frontend-only `bun run dev`.
+After reviewing the target and changes, deploy with `npx rayfin up --workspace "<workspace-name>"`, then check `npx rayfin up status`. Never use `--force` without approving the listed destructive changes. `npx rayfin dev` can also provision on first run and is not the same as frontend-only `npm run dev`.
 
 Verify SSO and each live-data interaction through the Fabric portal with a permitted user. Compare results to the source. Connector setup, optional services, portal preview, deployment, and live auth/data are environment-dependent and were not exercised by the template's static checks.
 
 ## Project structure and scripts
 
-- `src/pages/index.astro`: replace the unstyled starting page.
+- `src/pages/index.astro`: replace the starting page.
+- `tokens/`: design token sources; `style-dictionary.config.json` controls the output.
+- `src/styles/tokens.css`: generated custom properties, not committed.
 - `src/lib/rayfin.ts`: shared client and browser auth helpers.
 - `rayfin/rayfin.yml`: service configuration, no source/deployment IDs.
 - `rayfin/data/schema.ts`: empty owned-data schema to extend when needed.
 - `AGENTS.md`: project-specific rules; `.agents/skills/` is managed by the CLI.
 
-`dev` serves Astro; `check` checks Astro and compiles backend schemas; `build` emits static files; `build:fabric` projects public runtime settings then builds; `preview` serves the built output.
+`tokens` builds the design tokens and runs before `dev`, `check`, and `build`; `dev` serves Astro; `check` checks Astro and compiles backend schemas; `build` emits static files; `build:fabric` projects public runtime settings then builds; `preview` serves the built output.
 
 [Microsoft's template workflow](https://learn.microsoft.com/en-us/fabric/apps/author-templates) describes how this app was scaffolded. Read [Fabric SSO guidance](https://learn.microsoft.com/en-us/fabric/apps/fabric-authentication) before changing authentication.

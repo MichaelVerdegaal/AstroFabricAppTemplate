@@ -1,0 +1,35 @@
+{
+	"space": {
+		"$type": "dimension",
+		"0": { "$value": "0" },
+		"1": { "$value": "0.25rem" },
+		"2": { "$value": "0.5rem" },
+		"3": { "$value": "0.75rem" },
+		"4": { "$value": "1rem" },
+		"6": { "$value": "1.5rem" },
+		"8": { "$value": "2rem" },
+		"12": { "$value": "3rem" }
+	},
+	"radius": {
+		"$type": "dimension",
+		"sm": { "$value": "0.25rem" },
+		"md": { "$value": "0.5rem" },
+		"lg": { "$value": "0.75rem" },
+		"full": { "$value": "9999px" }
+	},
+	"border-width": {
+		"$type": "dimension",
+		"thin": { "$value": "1px" },
+		"focus": { "$value": "2px" }
+	},
+	"shadow": {
+		"$type": "shadow",
+		"sm": { "$value": { "color": "#1c1c2014", "offsetX": "0", "offsetY": "1px", "blur": "2px", "spread": "0" } },
+		"md": { "$value": { "color": "#1c1c201f", "offsetX": "0", "offsetY": "4px", "blur": "12px", "spread": "0" } }
+	},
+	"duration": {
+		"$type": "duration",
+		"fast": { "$value": "120ms" },
+		"normal": { "$value": "200ms" }
+	}
+}
