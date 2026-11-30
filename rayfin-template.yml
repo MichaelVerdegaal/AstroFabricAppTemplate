@@ -1,8 +1,8 @@
 apiVersion: v1
 metadata:
-  name: astro-fabric-app-template
-  displayName: Astro Fabric App
-  description: Astro static frontend with Fabric authentication, Rayfin connector support and design tokens.
+  name: fabric-app-templates
+  displayName: Fabric App Templates
+  description: React + Vite frontend with Fabric authentication, Rayfin connector support and design tokens.
 entries:
-  - name: api-service
-    path: ./templates/api-service
+  - name: react
+    path: ./templates/react

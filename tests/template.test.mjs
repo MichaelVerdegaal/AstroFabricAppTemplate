@@ -6,10 +6,12 @@ import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const template = join(root, "templates", "api-service");
-const FRONTEND_RE = /\.(jsx|tsx)$/;
+const template = join(root, "templates", "react");
 const SOURCE_ID_RE = /\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/i;
-const FORBIDDEN_DEPENDENCY_RE = /react|vega|tailwind|chart/i;
+const FORBIDDEN_DEPENDENCY_RE = /tailwind|postcss|astro|styled-components|emotion/i;
+const TAILWIND_RE = /@tailwind|@import\s+["']tailwindcss/;
+const SKILL_PATH = join(".github", "skills", "rayfin", "SKILL.md");
+const SKILL_VERSION_RE = /^\s*version:\s*"?([\d.]+)"?\s*$/m;
 const GENERATED_TOKENS = join("src", "styles", "tokens.css");
 
 function readText(directory, path) {
@@ -27,20 +29,22 @@ function listFiles(directory) {
 test("catalog entry resolves to a leaf manifest", () => {
 	const catalog = parseYaml(readText(root, "rayfin-template.yml"));
 	assert.equal(catalog.apiVersion, "v1");
-	assert.deepEqual(catalog.entries, [{ name: "api-service", path: "./templates/api-service" }]);
+	assert.deepEqual(catalog.entries, [{ name: "react", path: "./templates/react" }]);
 	const leaf = parseYaml(readText(template, "rayfin-template.yml"));
-	assert.deepEqual(leaf.entries, [{ name: "api-service", path: "." }]);
+	assert.deepEqual(leaf.entries, [{ name: "react", path: "." }]);
 });
 
-test("payload stays clean, source-free and Astro-only", () => {
+test("payload stays clean, source-free and Tailwind-free", () => {
 	const files = listFiles(template);
 	for (const file of files) {
-		assert.equal(FRONTEND_RE.test(file), false, file);
+		assert.doesNotMatch(file, /\.astro$/, file);
 		assert.equal(file.split(/[\\/]/).some((part) =>
 			["dist", ".astro", ".temp"].includes(part) ||
 			part === ".env" || (part.startsWith(".env.") && part !== ".env.example"),
 		), false, file);
-		assert.equal(SOURCE_ID_RE.test(readText(template, file)), false, file);
+		const text = readText(template, file);
+		assert.equal(SOURCE_ID_RE.test(text), false, file);
+		if (file.endsWith(".css")) assert.doesNotMatch(text, TAILWIND_RE, file);
 		assert.notEqual(file, GENERATED_TOKENS, "generated tokens must not ship in the payload");
 		assert.doesNotMatch(file, /(^|[\\/])(bun\.lockb?|package-lock\.json)$/, file);
 	}
@@ -50,7 +54,9 @@ test("payload stays clean, source-free and Astro-only", () => {
 		assert.doesNotMatch(name, FORBIDDEN_DEPENDENCY_RE);
 	}
 	for (const script of Object.values(manifest.scripts)) assert.doesNotMatch(script, /\bbunx?\b/);
-	assert.match(readText(template, "astro.config.mjs"), /output: "static"/);
+	assert.equal(manifest.dependencies.react, manifest.dependencies["react-dom"]);
+	assert.ok(existsSync(join(template, "vite.config.ts")));
+	assert.match(readText(template, "rayfin/rayfin.yml"), /^\s*folder: dist$/m);
 });
 
 test("design tokens build before dev, check and build", () => {
@@ -64,7 +70,14 @@ test("design tokens build before dev, check and build", () => {
 	assert.equal(join(css.buildPath, css.files[0].destination), GENERATED_TOKENS);
 	assert.ok(readdirSync(join(template, "tokens")).some((name) => name.endsWith(".json")));
 	assert.match(readText(template, ".gitignore"), /^src\/styles\/tokens\.css$/m);
-	assert.match(readText(template, "src/pages/index.astro"), /import "\.\.\/styles\/tokens\.css";/);
+	assert.match(readText(template, "src/main.tsx"), /import "\.\/styles\/tokens\.css";/);
+});
+
+test("Copilot skill matches the Rayfin CLI's bundled skill version", () => {
+	const shipped = readText(template, SKILL_PATH);
+	const bundled = readText(root, "node_modules/@microsoft/rayfin-cli/assets/agent-files/skills/rayfin/SKILL.md");
+	assert.match(shipped, /^rayfin-managed: true$/m);
+	assert.equal(shipped.match(SKILL_VERSION_RE)?.[1], bundled.match(SKILL_VERSION_RE)?.[1], "update .github/skills/rayfin/SKILL.md after a CLI upgrade");
 });
 
 test("auth and hosting are enabled without unused services", () => {
@@ -78,7 +91,7 @@ test("auth and hosting are enabled without unused services", () => {
 	assert.equal(config.connectors, undefined);
 });
 
-for (const directory of (process.env.ASTRO_SMOKE_DIRS ?? "").split(delimiter).filter(Boolean)) {
+for (const directory of (process.env.SMOKE_DIRS ?? "").split(delimiter).filter(Boolean)) {
 	test(`generated app contract: ${directory}`, () => {
 		const manifest = JSON.parse(readText(directory, "package.json"));
 		const config = parseYaml(readText(directory, "rayfin/rayfin.yml"));
@@ -88,6 +101,7 @@ for (const directory of (process.env.ASTRO_SMOKE_DIRS ?? "").split(delimiter).fi
 		assert.doesNotMatch(readText(directory, "README.md"), /\{\{PROJECT_NAME\}\}/);
 		assert.equal(readText(directory, "AGENTS.md"), readText(template, "AGENTS.md"));
 		assert.equal(readText(directory, "src/lib/rayfin.ts"), readText(template, "src/lib/rayfin.ts"));
+		assert.equal(readText(directory, SKILL_PATH), readText(directory, join(".agents", "skills", "rayfin", "SKILL.md")), "Copilot skill drifted from the CLI-installed skill");
 		assert.equal(config.services.staticHosting.assetAccess, "protected");
 		for (const skill of ["rayfin", "rayfin-connectors", "rayfin-functions"]) {
 			assert.ok(existsSync(join(directory, ".agents", "skills", skill, "SKILL.md")), skill);
