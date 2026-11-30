@@ -7,6 +7,18 @@
 - Run commands from the directory containing `rayfin/rayfin.yml`. Check Git status before editing.
 - Use npm for dependencies/scripts and `npx rayfin` for the CLI. Commit `package-lock.json` with every dependency change; CI installs with `npm ci` and fails when it is out of sync. Do not add Bun, pnpm, or Yarn lockfiles. Keep all `@microsoft/rayfin-*` versions aligned with the CLI. Node 22.12+ (22.x) or 24.x is required.
 
+## Organization skills
+
+These skills in `.github/skills/` are examples for the platform team to adapt. Use them whenever their trigger applies, even when the user does not name them:
+
+- `app-intake`: start of a new app, or a change in goal, audience, data or write actions. Creates `docs/app-profile.md`.
+- `approved-data-use`: before any new data source, field, measure, entity or write operation.
+- `solution-review`: before building a new screen or dashboard, and before a release.
+- `release-request`: when the user wants to publish, deploy or share the app.
+- `handoff-and-support`: before the first production release or a handover. Maintains `docs/handover.md`.
+
+`docs/app-profile.md` is the record of what was agreed. If it does not exist yet, run `app-intake` before writing app code. Do not build anything listed under **Pending review**.
+
 ## Frontend
 
 - React 19 + TypeScript, built by Vite into a static single-page app (`dist/`). No SSR, server components, or Next.js.

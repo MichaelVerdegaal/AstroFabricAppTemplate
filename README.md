@@ -1,6 +1,6 @@
 # Use and publish the Fabric App template
 
-A React + Vite starting point for Fabric Apps, built for working with GitHub Copilot. It includes Fabric auth helpers, a connector-capable client, Style Dictionary design tokens, agent guidance (`AGENTS.md` and the `rayfin` skill in `.github/skills/`), a lockfile, and GitHub Actions workflows for pull-request checks and governed deployment. It has no Tailwind, component library, charts, grids, sample data, or dashboard.
+A React + Vite starting point for Fabric Apps, built for working with GitHub Copilot. It includes Fabric auth helpers, a connector-capable client, Style Dictionary design tokens, agent guidance (`AGENTS.md`, the `rayfin` skill and five example organization skills in `.github/skills/`), a lockfile, and GitHub Actions workflows for pull-request checks and governed deployment. It has no Tailwind, component library, charts, grids, sample data, or dashboard.
 
 The catalog has one entry, `react`, in [templates/react](templates/react/README.md). Repository tooling and tests are not copied into generated apps.
 

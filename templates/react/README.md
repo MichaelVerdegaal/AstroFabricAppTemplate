@@ -70,6 +70,23 @@ Auth and protected static hosting are enabled. Like the built-in data app, owned
 
 The CLI installs managed core, connector, and functions agent skills in `.agents/skills/`. The core `rayfin` skill is also committed at `.github/skills/rayfin/SKILL.md` for GitHub Copilot; after a CLI upgrade, copy the new `.agents/skills/rayfin/SKILL.md` over it. `AGENTS.md` adds React, design token, schema discovery, query correctness, formatting, and browser-validation rules. There is no prebuilt formatting engine or Playwright dependency.
 
+## Work with GitHub Copilot
+
+`.github/skills/` holds the skills Copilot loads for this project:
+
+- `rayfin`: Rayfin platform rules, a copy of the skill the Rayfin CLI manages in `.agents/skills/rayfin/`.
+- `app-intake`, `approved-data-use`, `solution-review`, `release-request`, `handoff-and-support`: example organization skills, based on Microsoft's guide to [developing Fabric apps with AI coding agents](https://learn.microsoft.com/en-us/fabric/apps/ai-agent-development-for-apps). Adapt the risk tiers, approvers and stop conditions to your organization.
+
+The organization skills share one record, `docs/app-profile.md`: goal, owners, risk tier, approved data sources, write actions and pending reviews. `app-intake` creates it from `.github/skills/app-intake/assets/app-profile.md` on the first request.
+
+Example prompts:
+
+- "I want an app where store managers see weekly sales per region from the Sales semantic model."
+- "Add a chart with margin per product group." (the agent checks whether margin is approved first)
+- "Review the dashboard page before I show it to my manager."
+- "Put this live for my team." (the agent prepares a release request; it does not deploy production itself)
+- "Write the handover for the support team."
+
 ## Validate and deploy
 
 Run `npm run check` and `npm run build`, then inspect your frontend in a browser at desktop and narrow/mobile widths. Check keyboard interaction, overflow, loading/empty/error states, formatting, and app-origin console errors.
@@ -121,7 +138,8 @@ The workflow checks that the IDs are GUIDs, installs from the lockfile, runs the
 - `rayfin/data/schema.ts`: empty owned-data schema to extend when needed.
 - `.github/workflows/`: pull-request checks and Fabric deployment.
 - `package-lock.json`: locked dependency versions; commit it and keep it in sync.
-- `AGENTS.md`: project-specific rules; `.agents/skills/` is managed by the CLI; `.github/skills/rayfin/` is a committed copy for Copilot.
+- `AGENTS.md`: project-specific rules; `.agents/skills/` is managed by the CLI; `.github/skills/` holds the Copilot skills.
+- `docs/app-profile.md`, `docs/handover.md`: created by the organization skills when needed.
 
 `tokens` builds the design tokens and runs before `dev`, `check`, and `build`; `dev` serves the app with hot reload; `check` type-checks the app and backend schemas, then runs ESLint; `build` type-checks and emits static files to `dist/`; `build:fabric` projects public runtime settings then builds; `preview` serves the built output.
 
