@@ -2,7 +2,8 @@
 	"font": {
 		"family": {
 			"$type": "fontFamily",
-			"sans": { "$value": ["Segoe UI", "system-ui", "-apple-system", "Roboto", "Helvetica Neue", "Arial", "sans-serif"] },
+			"heading": { "$value": ["halyard-text", "Halyard Text", "Calibri", "sans-serif"] },
+			"sans": { "$value": ["Calibri", "sans-serif"] },
 			"mono": { "$value": ["Cascadia Mono", "ui-monospace", "SFMono-Regular", "Consolas", "monospace"] }
 		},
 		"size": {

@@ -1,0 +1,37 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+:root {
+  --dfg-space-0: 0rem;
+  --dfg-space-1: 0.25rem;
+  --dfg-space-2: 0.5rem;
+  --dfg-space-3: 0.75rem;
+  --dfg-space-4: 1rem;
+  --dfg-space-6: 1.5rem;
+  --dfg-space-8: 2rem;
+  --dfg-space-12: 3rem;
+  --dfg-space-16: 4rem;
+  --dfg-space-20: 5rem;
+  --dfg-color-navy: #24387d;
+  --dfg-color-surface-page: #ffffff;
+  --dfg-color-surface-default: #ffffff;
+  --dfg-color-surface-raised: #ffffff;
+  --dfg-color-surface-sunken: #eeeeee;
+  --dfg-color-surface-scrim: rgba(24, 26, 28, 0.6);
+  --dfg-color-text-default: #555555;
+  --dfg-color-text-subtle: #636363;
+  --dfg-color-text-brand: #24387d;
+  --dfg-color-text-inverse: #ffffff;
+  --dfg-color-text-info: #0068b2;
+  --dfg-color-text-success: #126641;
+  --dfg-color-text-warning: #755400;
+  --dfg-color-text-danger: #a92321;
+  --dfg-color-border-default: #dddddd;
+  --dfg-color-border-strong: #767676;
+  --dfg-color-border-focus: #24387d;
+  --dfg-color-background-brand-bold: #24387d;
+  --dfg-color-background-brand-bold-hovered: #1e2e69;
+  --dfg-color-background-brand-bold-pressed: #172451;
+  --dfg-color-background-selected: #ebf3fa;
+}

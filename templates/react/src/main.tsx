@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import "./styles/dfg.css";
+import "./styles/dfg-dark.css";
 import "./styles/tokens.css";
 import "./styles/global.css";
 

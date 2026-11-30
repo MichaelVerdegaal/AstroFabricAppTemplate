@@ -33,10 +33,10 @@
 
 ## Design tokens
 
-- Token sources are DTCG JSON in `tokens/`. Style Dictionary builds them into `src/styles/tokens.css` via `npm run tokens`, which `dev`, `check`, and `build` run first. Never edit or commit the generated CSS.
-- Style with `var(--token-name)`. Prefer semantic tokens (`--color-text-default`, `--color-surface`, `--color-status-danger`) over base palette tokens (`--color-neutral-900`). Do not hardcode colors, spacing, radii, font sizes, or shadows that a token covers.
-- `src/main.tsx` imports `tokens.css` once for the whole app. Do not import it again in components.
-- Need a value no token covers: add a token to the right file in `tokens/` (semantic tokens reference palette tokens with `{color.brand.500}` syntax), then run `npm run tokens`. Do not rename or remove existing tokens without checking every usage.
+- Use the shipped DFG export for color and spacing. Prefer semantic roles (`--dfg-color-text-default`, `--dfg-color-surface-default`, `--dfg-color-text-danger`) over palette values. Do not hand-edit `src/styles/dfg.css` or `src/styles/dfg-dark.css`; rebuild and copy them from the DFG Design System.
+- Keep light as the default. The experimental dark overrides apply only with `data-theme="dark"` on `<html>`; do not enable them automatically.
+- For typography, radii, border widths, shadows, and durations, use the app-local tokens in `tokens/`. Style Dictionary builds them into `src/styles/tokens.css` via `npm run tokens`, which `dev`, `check`, and `build` run first. Never edit or commit that file.
+- `src/main.tsx` imports the token stylesheets once for the whole app. Do not import them again in components or hardcode a value that a token covers.
 
 ## Data and services
 

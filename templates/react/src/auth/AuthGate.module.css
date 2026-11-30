@@ -2,18 +2,18 @@
 	display: grid;
 	place-items: center;
 	min-height: 100vh;
-	padding: var(--space-4);
+	padding: var(--dfg-space-4);
 }
 
 .card {
 	display: grid;
-	gap: var(--space-4);
+	gap: var(--dfg-space-4);
 	width: 100%;
 	min-width: 0;
 	max-width: 26rem;
-	padding: var(--space-8) var(--space-6);
-	background: var(--color-surface);
-	border: var(--border-width-thin) solid var(--color-border);
+	padding: var(--dfg-space-8) var(--dfg-space-6);
+	background: var(--dfg-color-surface-default);
+	border: var(--border-width-thin) solid var(--dfg-color-border-default);
 	border-radius: var(--radius-lg);
 	box-shadow: var(--shadow-md);
 	text-align: center;
@@ -30,13 +30,13 @@
 }
 
 .hint {
-	color: var(--color-text-muted);
+	color: var(--dfg-color-text-subtle);
 	font-size: var(--font-size-sm);
 }
 
 .primaryButton,
 .secondaryButton {
-	padding: var(--space-3) var(--space-4);
+	padding: var(--dfg-space-3) var(--dfg-space-4);
 	border-radius: var(--radius-md);
 	font: inherit;
 	font-weight: var(--font-weight-semibold);
@@ -46,12 +46,16 @@
 
 .primaryButton {
 	border: none;
-	background: var(--color-accent-default);
-	color: var(--color-text-on-accent);
+	background: var(--dfg-color-background-brand-bold);
+	color: var(--dfg-color-text-inverse);
 }
 
 .primaryButton:hover:not(:disabled) {
-	background: var(--color-accent-hover);
+	background: var(--dfg-color-background-brand-bold-hovered);
+}
+
+.primaryButton:active:not(:disabled) {
+	background: var(--dfg-color-background-brand-bold-pressed);
 }
 
 .primaryButton:disabled {
@@ -60,20 +64,20 @@
 }
 
 .secondaryButton {
-	border: var(--border-width-thin) solid var(--color-border);
-	background: var(--color-surface);
-	color: var(--color-text-default);
+	border: var(--border-width-thin) solid var(--dfg-color-border-strong);
+	background: var(--dfg-color-surface-default);
+	color: var(--dfg-color-text-default);
 }
 
 .secondaryButton:hover {
-	background: var(--color-neutral-100);
+	background: var(--dfg-color-surface-sunken);
 }
 
 .error {
-	padding: var(--space-3);
+	padding: var(--dfg-space-3);
 	border-radius: var(--radius-md);
-	background: var(--color-status-danger-subtle);
-	color: var(--color-status-danger);
+	background: var(--dfg-color-surface-sunken);
+	color: var(--dfg-color-text-danger);
 	font-size: var(--font-size-sm);
 	text-align: left;
 	overflow-wrap: anywhere;
@@ -87,12 +91,12 @@
 	padding: 0;
 	border: none;
 	background: none;
-	color: var(--color-accent-default);
+	color: var(--dfg-color-text-brand);
 	font: inherit;
 	text-decoration: underline;
 	cursor: pointer;
 }
 
 .linkButton:hover {
-	color: var(--color-accent-hover);
+	text-decoration-thickness: var(--border-width-focus);
 }

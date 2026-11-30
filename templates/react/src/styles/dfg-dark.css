@@ -1,0 +1,26 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+[data-theme="dark"] {
+  --dfg-color-surface-page: #181a1c;
+  --dfg-color-surface-default: #2f3236;
+  --dfg-color-surface-raised: #43464b;
+  --dfg-color-surface-sunken: #181a1c;
+  --dfg-color-surface-scrim: rgba(0, 0, 0, 0.6);
+  --dfg-color-text-default: #f2f4f7;
+  --dfg-color-text-subtle: #c9cdd1;
+  --dfg-color-text-brand: #a8d9ff;
+  --dfg-color-text-inverse: #181a1c;
+  --dfg-color-text-info: #a8d9ff;
+  --dfg-color-text-success: #8edbb4;
+  --dfg-color-text-warning: #f6d871;
+  --dfg-color-text-danger: #ffaaa6;
+  --dfg-color-border-default: #555a60;
+  --dfg-color-border-strong: #a5abb1;
+  --dfg-color-border-focus: #a8d9ff;
+  --dfg-color-background-brand-bold: #a8d9ff;
+  --dfg-color-background-brand-bold-hovered: #c4e5ff;
+  --dfg-color-background-brand-bold-pressed: #ddf0ff;
+  --dfg-color-background-selected: #293849;
+}

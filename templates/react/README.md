@@ -21,17 +21,15 @@ Open `http://127.0.0.1:5173`. Without Rayfin settings you see a "not connected" 
 
 ## Use the design tokens
 
-Token sources are [DTCG](https://www.designtokens.org/) JSON files in `tokens/`. [Style Dictionary](https://styledictionary.com/) builds them into `src/styles/tokens.css`, one `:root` custom property per token:
+Use the DFG Design System's exported color and spacing properties in CSS Modules. For example, give a report panel a reading surface with `background: var(--dfg-color-surface-default)`, readable text with `color: var(--dfg-color-text-default)`, and 16 px of padding at the default font size with `padding: var(--dfg-space-4)`.
 
-- `tokens/color.json`: base palette, then semantic tokens such as `--color-text-default`, `--color-accent-default`, `--color-status-danger`.
-- `tokens/typography.json`: font families, sizes, weights, line heights.
-- `tokens/layout.json`: spacing scale, radii, border widths, shadows, durations.
+`src/main.tsx` imports the bundled `src/styles/dfg.css` and then `src/styles/dfg-dark.css`. Light is the default. To test experimental dark mode, set `data-theme="dark"` on `<html>`; remove the attribute to return to light. The template does not include a theme switch.
 
-`npm run tokens` runs the build. `dev`, `check`, and `build` run it first through their `pre` scripts, so the CSS file is never stale. It is generated and ignored by Git: edit the JSON, never the CSS.
+No DFG Design System checkout is needed to build an app. To update the bundled stylesheets, run `npm ci` and `npm run build` in the design-system repository, then replace both `dfg*.css` files in `src/styles/` with the files from `build/tokens/`. Do not edit the exported CSS by hand.
 
-`src/main.tsx` imports the CSS once for the whole app, followed by `src/styles/global.css` for base element styles. Style components with CSS Modules, such as `src/App.module.css`, and use the semantic tokens (`var(--color-surface)`, `var(--space-4)`) rather than the base palette or literal values. Semantic tokens reference the palette, so changing `color.brand.500` updates every token that points to it.
+App-local tokens cover values the DFG CSS does not export. `tokens/typography.json` defines font stacks, sizes, weights and line heights; `tokens/layout.json` defines radii, border widths, shadows and durations. Headings use Halyard Text if available, then Calibri and the browser's sans-serif. Body text uses Calibri with a sans-serif fallback. No font files are bundled.
 
-The shipped values are neutral placeholders. Replace them with your design system's values, keeping the file layout, or point `source` in `style-dictionary.config.json` at another token set. To also produce a JavaScript module (for example, for chart colors in components), add a platform with the `js` transform group and `javascript/es6` format to that config.
+`npm run tokens` uses [Style Dictionary](https://styledictionary.com/) to build the app-local JSON into `src/styles/tokens.css` before `dev`, `check`, and `build`. Edit the JSON, not the ignored `tokens.css` file. Base element styles are in `src/styles/global.css`.
 
 ## Sign-in
 
@@ -157,8 +155,9 @@ The workflow checks that the IDs are GUIDs, installs from the lockfile, runs the
 - `src/App.tsx`, `src/App.module.css`: replace the starting page.
 - `src/main.tsx`: React entry point; imports tokens and global styles.
 - `src/styles/global.css`: base element styles.
-- `tokens/`: design token sources; `style-dictionary.config.json` controls the output.
-- `src/styles/tokens.css`: generated custom properties, not committed.
+- `src/styles/dfg.css`, `src/styles/dfg-dark.css`: shipped DFG color and spacing export.
+- `tokens/`: app-local token sources; `style-dictionary.config.json` controls the output.
+- `src/styles/tokens.css`: generated app-local properties, not committed.
 - `src/lib/rayfin.ts`: shared client and browser auth helpers.
 - `src/auth/`: `AuthProvider`, `AuthGate` and `useAuth()`.
 - `rayfin/rayfin.yml`: service configuration, no source/deployment IDs.
@@ -168,6 +167,6 @@ The workflow checks that the IDs are GUIDs, installs from the lockfile, runs the
 - `AGENTS.md`: project-specific rules; `.agents/skills/` is managed by the CLI; `.github/skills/` holds the Copilot skills.
 - `docs/app-profile.md`, `docs/handover.md`: created by the organization skills when needed.
 
-`tokens` builds the design tokens and runs before `dev`, `check`, and `build`; `dev` serves the app with hot reload; `check` type-checks the app and backend schemas, then runs ESLint; `build` type-checks and emits static files to `dist/`; `build:fabric` projects public runtime settings then builds; `preview` serves the built output.
+`tokens` builds the app-local tokens and runs before `dev`, `check`, and `build`; `dev` serves the app with hot reload; `check` type-checks the app and backend schemas, then runs ESLint; `build` type-checks and emits static files to `dist/`; `build:fabric` projects public runtime settings then builds; `preview` serves the built output.
 
 [Microsoft's template workflow](https://learn.microsoft.com/en-us/fabric/apps/author-templates) describes how this app was scaffolded. Read [Fabric SSO guidance](https://learn.microsoft.com/en-us/fabric/apps/fabric-authentication) before changing authentication.

@@ -20,6 +20,7 @@ const PROJECT_SKILLS = ["fabric-auth"];
 const ORGANIZATION_SKILLS = ["app-intake", "approved-data-use", "solution-review", "release-request", "handoff-and-support"];
 const SKILL_VERSION_RE = /^\s*version:\s*"?([\d.]+)"?\s*$/m;
 const GENERATED_TOKENS = join("src", "styles", "tokens.css");
+const DFG_STYLESHEETS = ["dfg.css", "dfg-dark.css"].map((name) => join("src", "styles", name));
 
 function readText(directory, path) {
 	return readFileSync(join(directory, path), "utf8");
@@ -66,7 +67,7 @@ test("payload stays clean, source-free and Tailwind-free", () => {
 	assert.match(readText(template, "rayfin/rayfin.yml"), /^\s*folder: dist$/m);
 });
 
-test("design tokens build before dev, check and build", () => {
+test("app-local design tokens build before dev, check and build", () => {
 	const manifest = JSON.parse(readText(template, "package.json"));
 	assert.ok(manifest.devDependencies["style-dictionary"]);
 	assert.match(manifest.scripts.tokens, /^style-dictionary build --config style-dictionary.config.json$/);
@@ -78,6 +79,18 @@ test("design tokens build before dev, check and build", () => {
 	assert.ok(readdirSync(join(template, "tokens")).some((name) => name.endsWith(".json")));
 	assert.match(readText(template, ".gitignore"), /^src\/styles\/tokens\.css$/m);
 	assert.match(readText(template, "src/main.tsx"), /import "\.\/styles\/tokens\.css";/);
+});
+
+test("the light DFG export defines the color and spacing used by the starter styles", () => {
+	const light = readText(template, DFG_STYLESHEETS[0]);
+	for (const file of ["src/styles/global.css", "src/App.module.css", "src/auth/AuthGate.module.css"]) {
+		const css = readText(template, file);
+		assert.match(css, /var\(--dfg-(?:color|space)-/);
+		assert.doesNotMatch(css, /var\(--(?:color|space)-/);
+		for (const [, token] of css.matchAll(/var\((--dfg-[\w-]+)\)/g)) {
+			assert.ok(light.includes(`${token}:`), `${file}: missing ${token} in the light export`);
+		}
+	}
 });
 
 test("Copilot skill matches the Rayfin CLI's bundled skill version", () => {
@@ -196,12 +209,18 @@ for (const directory of (process.env.SMOKE_DIRS ?? "").split(delimiter).filter(B
 		assert.ok(existsSync(join(directory, ".github", "workflows", "deploy.yml")));
 		for (const name of [...PROJECT_SKILLS, ...ORGANIZATION_SKILLS]) assert.ok(existsSync(join(directory, ".github", "skills", name, "SKILL.md")), name);
 		assert.equal(readdirSync(directory).some((name) => name.startsWith(".env.") && name !== ".env.example"), false);
-		assert.match(readText(directory, GENERATED_TOKENS), /--color-accent-default:/);
-		const built = listFiles(join(directory, "dist")).filter((file) => /\.(html|css)$/.test(file));
+		assert.match(readText(directory, GENERATED_TOKENS), /--font-family-heading:/);
+		for (const file of DFG_STYLESHEETS) assert.equal(readText(directory, file), readText(template, file));
+		const dist = join(directory, "dist");
+		const built = listFiles(dist);
 		assert.ok(built.includes("index.html"));
-		assert.ok(built.some((file) => readText(join(directory, "dist"), file).includes("--color-accent-default")), "tokens missing from build output");
-		for (const file of listFiles(join(directory, "dist")).filter((name) => name.endsWith(".js"))) {
-			assert.doesNotMatch(readText(join(directory, "dist"), file), /\/\.rayfin\/dev\/session-token|isRayfinLocalAutoLoginEnabled/, `${file}: local-dev code in production build`);
+		const css = built.filter((file) => file.endsWith(".css")).map((file) => readText(dist, file)).join("\n");
+		assert.match(css, /--font-family-heading:/);
+		assert.match(css, /:root\s*\{[^}]*--dfg-space-4:/);
+		assert.match(css, /:root\s*\{[^}]*--dfg-color-surface-page:/);
+		assert.match(css, /\[data-theme=["']?dark["']?\]\s*\{[^}]*--dfg-color-surface-page:/);
+		for (const file of built.filter((name) => name.endsWith(".js"))) {
+			assert.doesNotMatch(readText(dist, file), /\/\.rayfin\/dev\/session-token|isRayfinLocalAutoLoginEnabled/, `${file}: local-dev code in production build`);
 		}
 	});
 }
