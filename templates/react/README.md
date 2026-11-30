@@ -17,7 +17,7 @@ npm run build
 npm run dev
 ```
 
-Open `http://localhost:5173`. The starter page only applies the base font, colors, and spacing tokens; it does not sign in or load data. `dev` runs the Vite dev server only, without provisioning Fabric resources.
+Open `http://127.0.0.1:5173`. Without Rayfin settings you see a "not connected" screen; see [Sign-in](#sign-in) to sign in locally. `dev` runs the Vite dev server only, without provisioning Fabric resources.
 
 ## Use the design tokens
 
@@ -43,6 +43,27 @@ Sign-in is wired already. `src/App.tsx` wraps the app in `AuthProvider` and `Aut
 - `src/lib/rayfin.ts` holds the shared, connector-capable client and the Fabric helpers.
 
 Inside the Fabric portal, users sign in silently. Opened directly in a browser tab, the button opens the Fabric portal in a popup. Sign-in errors such as blocked pop-ups or missing access show as readable messages. Fabric SSO uses a postMessage handoff; no callback page is needed.
+
+### Sign in during local development
+
+`npm run dev` can sign you in with your own Fabric account, without opening the Fabric portal. It uses [`@microsoft/rayfin-local-dev`](https://www.npmjs.com/package/@microsoft/rayfin-local-dev), which reuses your Rayfin CLI login:
+
+1. Deploy the app once to your own development workspace (`npx rayfin up --workspace "<workspace>"` or the deploy workflow), so `rayfin/rayfin.yml` settings, including `externalEntraExchange: true`, are live.
+2. Generate the local settings and sign in to the CLI:
+
+   ```sh
+   npx rayfin env --framework vite
+   ```
+
+   ```sh
+   npx rayfin login
+   ```
+
+3. Run `npm run dev` and open `http://127.0.0.1:5173`. The dev server exchanges your CLI login for an app session and you land in the app, with real data and your own permissions.
+
+The dev server also serves `rayfin.config.json` and proxies API calls to the backend, so the browser never calls the backend cross-origin. If something fails, the sign-in screen shows the error; `NODE_DEBUG=rayfin-local-dev npm run dev` logs routing without tokens.
+
+Local sign-in is development only: the Vite plugin runs only on the dev server, and the browser helpers are loaded through a dynamic import behind `import.meta.env.DEV`, so production builds do not contain them. It does not test the deployed sign-in screen or the embedded Fabric flow; check those through the portal after deploying.
 
 Without Rayfin settings (a fresh `npm run dev`), the app shows a "not connected" screen. Development builds offer **Continue in local preview** to work on the UI without a user or data. Production builds never offer it.
 
@@ -96,7 +117,7 @@ Example prompts:
 
 Run `npm run check` and `npm run build`, then inspect your frontend in a browser at desktop and narrow/mobile widths. Check keyboard interaction, overflow, loading/empty/error states, formatting, and app-origin console errors.
 
-Fabric integration requires an existing app item in an approved workspace. Start `npm run dev` and open that item in the Fabric portal, adding a `devUri` query parameter pointing to `http://localhost:5173`. Browser local-network permissions may need approval. Do not weaken production browser security. Frontend preview does not prove SSO or connector access.
+For day-to-day work, local sign-in (above) is enough. To test the embedded Fabric experience, start `npm run dev` and open the app item in the Fabric portal, adding a `devUri` query parameter pointing to `http://localhost:5173`. Browser local-network permissions may need approval. Do not weaken production browser security. Frontend preview does not prove SSO or connector access.
 
 Deployment changes Fabric resources. Confirm the workspace, generated `rayfin.yml` name/id, and existing-item policy first:
 

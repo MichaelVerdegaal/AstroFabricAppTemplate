@@ -1,3 +1,5 @@
+import { LocalSignInError } from "../lib/rayfin";
+
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
 	TAB_BLOCKED: "Your browser blocked the sign-in window. Allow pop-ups for this site, then try again.",
 	FABRIC_AUTH_TIMEOUT: "Sign-in took too long and was stopped. Try again.",
@@ -7,6 +9,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
 
 /** Turns a Rayfin AuthError (or anything else thrown) into a message for the sign-in screen. */
 export function describeAuthError(error: unknown): string {
+	if (error instanceof LocalSignInError) return error.message;
 	const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : undefined;
 	if (code && AUTH_ERROR_MESSAGES[code]) return AUTH_ERROR_MESSAGES[code];
 	const detail = error instanceof Error ? error.message : String(error);

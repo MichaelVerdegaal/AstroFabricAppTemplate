@@ -6,6 +6,8 @@ services:
     enabled: true
     fabric:
       enabled: true
+      # Lets local development sign in with your `rayfin login` account (@microsoft/rayfin-local-dev).
+      externalEntraExchange: true
     password:
       enabled: false
     allowedRedirectUris:

@@ -9,6 +9,7 @@
 	display: grid;
 	gap: var(--space-4);
 	width: 100%;
+	min-width: 0;
 	max-width: 26rem;
 	padding: var(--space-8) var(--space-6);
 	background: var(--color-surface);
@@ -75,6 +76,7 @@
 	color: var(--color-status-danger);
 	font-size: var(--font-size-sm);
 	text-align: left;
+	overflow-wrap: anywhere;
 }
 
 .hint code {

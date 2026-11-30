@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import {
 	getRayfinClient,
 	initializeFabricSession,
+	initRayfinClient,
 	isRayfinConfigured,
 	signInWithFabric,
 	type AppSession,
@@ -22,37 +23,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	useEffect(() => {
 		if (!isRayfinConfigured()) return;
-		const auth = getRayfinClient().auth;
 		let active = true;
 		let initialized = false;
+		let unsubscribe: (() => void) | undefined;
 
-		// Ignore session events until the embedded handoff has finished: a stored session
-		// must not be shown before initEmbeddedAuth has checked who is signed in.
-		const unsubscribe = auth.onSessionChange((session) => {
-			if (!active || !initialized) return;
-			const next = stateFromSession(session);
-			setState((previous) => {
-				if (next.status === "signedIn") return next;
-				if (previous.status === "signingIn") return previous;
-				if (previous.status === "signedIn") return { status: "signedOut", message: "Your session ended. Sign in again." };
-				return previous;
-			});
-		});
-
-		initializeFabricSession()
-			.then(() => {
-				if (active) setState(stateFromSession(auth.getSession()));
+		initRayfinClient()
+			.then(async (client) => {
+				if (!active) return;
+				// Ignore session events until startup sign-in has finished: a stored session must
+				// not be shown before the embedded handoff has checked who is signed in.
+				unsubscribe = client.auth.onSessionChange((session) => {
+					if (!active || !initialized) return;
+					const next = stateFromSession(session);
+					setState((previous) => {
+						if (next.status === "signedIn") return next;
+						if (previous.status === "signingIn") return previous;
+						if (previous.status === "signedIn") return { status: "signedOut", message: "Your session ended. Sign in again." };
+						return previous;
+					});
+				});
+				await initializeFabricSession();
+				initialized = true;
+				if (active) setState(stateFromSession(client.auth.getSession()));
 			})
 			.catch((error: unknown) => {
-				if (active) setState({ status: "signedOut", message: describeAuthError(error) });
-			})
-			.finally(() => {
 				initialized = true;
+				if (active) setState({ status: "signedOut", message: describeAuthError(error) });
 			});
 
 		return () => {
 			active = false;
-			unsubscribe();
+			unsubscribe?.();
 		};
 	}, []);
 
