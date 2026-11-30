@@ -1,7 +1,3 @@
----
-diataxis-type: guide
----
-
 # Use and publish the Astro Fabric App template
 
 An Astro static starting point for Fabric Apps, without React, charts, grids, components, sample data, or a dashboard. Fabric auth helpers, a connector-capable client, Style Dictionary design tokens, and agent guidance are included. Build the frontend yourself.
