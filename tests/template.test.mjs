@@ -14,6 +14,9 @@ const SKILL_PATH = join(".github", "skills", "rayfin", "SKILL.md");
 const ACTION_PIN_RE = /^\s*-?\s*uses:\s*(\S+)/gm;
 const FULL_SHA_RE = /@[0-9a-f]{40}$/;
 const RELEASE_REF_RE = /AstroFabricAppTemplate\.git#(v\d+\.\d+\.\d+)/;
+const SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const FRONTMATTER_RE = /^---\n([\s\S]*?)\n---\n/;
+const ORGANIZATION_SKILLS = ["app-intake", "approved-data-use", "solution-review", "release-request", "handoff-and-support"];
 const SKILL_VERSION_RE = /^\s*version:\s*"?([\d.]+)"?\s*$/m;
 const GENERATED_TOKENS = join("src", "styles", "tokens.css");
 
@@ -81,6 +84,24 @@ test("Copilot skill matches the Rayfin CLI's bundled skill version", () => {
 	const bundled = readText(root, "node_modules/@microsoft/rayfin-cli/assets/agent-files/skills/rayfin/SKILL.md");
 	assert.match(shipped, /^rayfin-managed: true$/m);
 	assert.equal(shipped.match(SKILL_VERSION_RE)?.[1], bundled.match(SKILL_VERSION_RE)?.[1], "update .github/skills/rayfin/SKILL.md after a CLI upgrade");
+});
+
+test("Copilot skills follow the Agent Skills spec and are listed in AGENTS.md", () => {
+	const skillsDirectory = join(template, ".github", "skills");
+	const names = readdirSync(skillsDirectory).sort();
+	assert.deepEqual(names, ["rayfin", ...ORGANIZATION_SKILLS].sort());
+	const agents = readText(template, "AGENTS.md");
+	for (const name of names) {
+		const text = readText(skillsDirectory, join(name, "SKILL.md"));
+		const frontmatter = parseYaml(text.match(FRONTMATTER_RE)?.[1] ?? "");
+		assert.equal(frontmatter.name, name, `${name}: name must match its directory`);
+		assert.match(name, SKILL_NAME_RE);
+		assert.ok(name.length <= 64, name);
+		assert.ok(frontmatter.description?.length > 0 && frontmatter.description.length <= 1024, `${name}: description length`);
+		assert.ok(text.split("\n").length < 500, `${name}: keep SKILL.md under 500 lines`);
+		if (ORGANIZATION_SKILLS.includes(name)) assert.match(agents, new RegExp("`" + name + "`"), `${name} missing from AGENTS.md`);
+	}
+	assert.ok(existsSync(join(skillsDirectory, "app-intake", "assets", "app-profile.md")));
 });
 
 test("lockfile matches the template's package.json", () => {
@@ -152,6 +173,7 @@ for (const directory of (process.env.SMOKE_DIRS ?? "").split(delimiter).filter(B
 		}
 		assert.ok(existsSync(join(directory, "package-lock.json")));
 		assert.ok(existsSync(join(directory, ".github", "workflows", "deploy.yml")));
+		for (const name of ORGANIZATION_SKILLS) assert.ok(existsSync(join(directory, ".github", "skills", name, "SKILL.md")), name);
 		assert.equal(readdirSync(directory).some((name) => name.startsWith(".env.") && name !== ".env.example"), false);
 		assert.match(readText(directory, GENERATED_TOKENS), /--color-accent-default:/);
 		const built = listFiles(join(directory, "dist")).filter((file) => /\.(html|css)$/.test(file));
