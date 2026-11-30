@@ -30,8 +30,9 @@ export function AuthGate({ appName, children }: AuthGateProps) {
 						<>
 							<p>This app is not connected to a Fabric app yet, so sign-in and data are unavailable.</p>
 							<p className={styles.hint}>
-								After provisioning in an approved workspace, run <code>npx rayfin env --framework vite</code> and
-								restart <code>npm run dev</code>. Sign-in itself only works when the app is opened through the Fabric portal.
+								Deploy the app once to a development workspace, run <code>npx rayfin env --framework vite</code> and{" "}
+								<code>npx rayfin login</code>, then restart <code>npm run dev</code>. The dev server then signs you in
+								with your <code>rayfin login</code> account.
 							</p>
 							<button type="button" className={styles.secondaryButton} onClick={startLocalPreview}>
 								Continue in local preview

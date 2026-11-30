@@ -52,7 +52,7 @@
 
 - `npm run dev` starts the Vite dev server only, without backend provisioning. `npx rayfin dev` can provision on first run; require an approved target workspace first.
 - Run `npm run check` and `npm run build` after edits. Validate browser behavior at desktop and narrow embed/mobile sizes, including overflow, loading, empty, error, keyboard interactions, formatting, and app-origin console errors.
-- A successful local build does not prove SSO or connector access. For integration checks use an existing Fabric app's portal `devUri` flow and a permitted user. Never enter credentials or inspect tokens.
+- With `.env.local` and `npx rayfin login`, `npm run dev` signs in locally through `@microsoft/rayfin-local-dev`. Keep that path development-only (Vite plugin, dynamic import behind `import.meta.env.DEV`) and keep `externalEntraExchange: true`. Local sign-in does not prove the deployed sign-in screen or embedded SSO; check those through the Fabric portal. Never enter credentials or inspect tokens.
 - Production deploys go through `.github/workflows/deploy.yml` and its GitHub environments. Do not change workflows, environment names, deployment targets, or the `force` handling, and do not add secrets to files, unless the user explicitly asks; these changes need review by the platform team.
 - Do not provision or deploy without an explicit request and named target workspace. Run `npx rayfin up --dry-run --workspace "<workspace>"` first. Review existing-item changes before a real deployment; never use `--force` without approval of listed destructive operations.
 - Report browser, Fabric SSO, live-data, and deployment checks as not tested unless actually run.

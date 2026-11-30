@@ -115,6 +115,10 @@ test("protected content renders inside the auth gate", () => {
 		assert.doesNotMatch(text, /import\(\s*["']@microsoft\/rayfin-auth-provider-fabric/, `${file}: no lazy provider import`);
 		assert.doesNotMatch(text, /onAuthStateChange|@azure\/msal/, file);
 	}
+	assert.match(rayfin, /import\.meta\.env\.DEV \? signInLocally/, "local sign-in must stay development-only");
+	assert.match(rayfin, /await import\("@microsoft\/rayfin-local-dev"\)/, "local-dev helpers must be loaded with a dynamic import");
+	assert.doesNotMatch(rayfin, /^import[^;]*from "@microsoft\/rayfin-local-dev"/m, "no static import of local-dev helpers");
+	assert.match(readText(template, "vite.config.ts"), /plugins: \[react\(\), rayfinLocalDev\(\)\]/);
 	const gate = readText(template, "src/auth/AuthProvider.tsx");
 	assert.match(gate, /import\.meta\.env\.DEV && !isRayfinConfigured\(\)/, "local preview must stay development-only");
 });
@@ -160,6 +164,8 @@ test("auth and hosting are enabled without unused services", () => {
 	const config = parseYaml(readText(template, "rayfin/rayfin.yml"));
 	assert.equal(config.services.auth.enabled, true);
 	assert.equal(config.services.auth.fabric.enabled, true);
+	assert.equal(config.services.auth.fabric.externalEntraExchange, true, "needed for local sign-in");
+	assert.equal(config.services.auth.password.enabled, false);
 	assert.equal(config.services.staticHosting.assetAccess, "protected");
 	assert.equal(config.services.staticHosting.buildCommand, "npm run build:fabric");
 	assert.equal(config.services.data.enabled, false);
@@ -194,5 +200,8 @@ for (const directory of (process.env.SMOKE_DIRS ?? "").split(delimiter).filter(B
 		const built = listFiles(join(directory, "dist")).filter((file) => /\.(html|css)$/.test(file));
 		assert.ok(built.includes("index.html"));
 		assert.ok(built.some((file) => readText(join(directory, "dist"), file).includes("--color-accent-default")), "tokens missing from build output");
+		for (const file of listFiles(join(directory, "dist")).filter((name) => name.endsWith(".js"))) {
+			assert.doesNotMatch(readText(join(directory, "dist"), file), /\/\.rayfin\/dev\/session-token|isRayfinLocalAutoLoginEnabled/, `${file}: local-dev code in production build`);
+		}
 	});
 }
