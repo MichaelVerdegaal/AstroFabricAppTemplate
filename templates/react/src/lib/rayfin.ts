@@ -1,3 +1,5 @@
+// Import the Fabric provider statically. At module load it stores the ?fabricEmbedded=true
+// flag in sessionStorage; a dynamic import can run after navigation has removed the flag.
 import {
 	ensureSignedInWithFabric,
 	initEmbeddedAuth,
@@ -14,8 +16,23 @@ export type AppClient = ConnectorsRayfinClient<
 	AppFunctionsSchema,
 	AppConnectorsSchema
 >;
+export type AppSession = ReturnType<AppClient["auth"]["getSession"]>;
+export type AppUser = NonNullable<AppSession["user"]>;
 
 let client: AppClient | undefined;
+let sessionInitialization: Promise<boolean> | undefined;
+
+/** True when all five public Rayfin and Fabric settings are present in the build. */
+export function isRayfinConfigured(): boolean {
+	const env = import.meta.env;
+	return Boolean(
+		env.VITE_RAYFIN_API_URL &&
+			env.VITE_RAYFIN_PUBLISHABLE_KEY &&
+			env.VITE_FABRIC_WORKSPACE_ID &&
+			env.VITE_FABRIC_ITEM_ID &&
+			env.VITE_FABRIC_PORTAL_URL,
+	);
+}
 
 export function getRayfinClient(): AppClient {
 	if (client) return client;
@@ -44,9 +61,15 @@ export function getFabricAuthOptions(): FabricAuthOptions {
 }
 
 // Safe on page load: embedded handoff never opens a popup. Standalone may return false.
-export async function initializeFabricSession(): Promise<boolean> {
-	const session = await initEmbeddedAuth(getRayfinClient().auth, getFabricAuthOptions());
-	return session?.isAuthenticated === true;
+// Runs once per page load, so React StrictMode's second effect run reuses the same handoff.
+export function initializeFabricSession(): Promise<boolean> {
+	sessionInitialization ??= initEmbeddedAuth(getRayfinClient().auth, getFabricAuthOptions())
+		.then((session) => session?.isAuthenticated === true)
+		.catch((error: unknown) => {
+			sessionInitialization = undefined;
+			throw error;
+		});
+	return sessionInitialization;
 }
 
 // Call directly from a user gesture so the browser permits the broker popup.

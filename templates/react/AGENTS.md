@@ -9,7 +9,7 @@
 
 ## Organization skills
 
-These skills in `.github/skills/` are examples for the platform team to adapt. Use them whenever their trigger applies, even when the user does not name them:
+`fabric-auth` in `.github/skills/` holds the authentication rules and troubleshooting for this template. The skills below are examples for the platform team to adapt. Use them whenever their trigger applies, even when the user does not name them:
 
 - `app-intake`: start of a new app, or a change in goal, audience, data or write actions. Creates `docs/app-profile.md`.
 - `approved-data-use`: before any new data source, field, measure, entity or write operation.
@@ -25,7 +25,7 @@ These skills in `.github/skills/` are examples for the platform team to adapt. U
 - No Tailwind, PostCSS frameworks, CSS-in-JS, or utility-class libraries. Style with CSS Modules (`Component.module.css` next to the component) and the design tokens. Global rules belong only in `src/styles/global.css`.
 - Do not assume a component library, router, charting library, formatting engine, or grid exists. Add dependencies only for a concrete requirement, and pin exact versions.
 - Function components and hooks only. Follow the hooks rules; `npm run check` runs ESLint with `eslint-plugin-react-hooks` and fails on violations.
-- Keep Fabric auth in `src/lib/rayfin.ts`. Call `initializeFabricSession()` once at startup (for example in an effect in the top-level component); call `signInWithFabric()` directly in a click handler, never in an effect. Build the app's own signed-out and authenticated UI before adding protected content.
+- Sign-in is already wired: `src/auth/AuthProvider.tsx` manages the session and `src/auth/AuthGate.tsx` shows the sign-in screen. Put every protected screen inside `<AuthGate>` and use `useAuth()` for the user and sign-out. Read the `fabric-auth` skill before any change to sign-in, sessions, `allowedRedirectUris` or entity permissions.
 - Fetch data only after authentication. Never put credentials, sessions, tokens, connection strings, or secret values in source, HTML, or `VITE_*` variables.
 - Use semantic HTML, keyboard controls, visible focus, and responsive layouts without fixed body minimum widths. Data views need loading, empty, and real error states.
 - Put query factories in `src/queries/` when needed; parsing and shared formatting belong in `src/lib/`.
