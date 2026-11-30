@@ -19,5 +19,5 @@ services:
     enabled: true
     assetAccess: protected
     folder: dist
-    buildCommand: bun run build:fabric
+    buildCommand: npm run build:fabric
     indexDocument: index.html

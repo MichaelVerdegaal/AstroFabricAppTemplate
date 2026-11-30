@@ -4,59 +4,55 @@ diataxis-type: guide
 
 # Use and publish the Astro Fabric App template
 
-An Astro static starting point for Fabric Apps, without React, charts, grids, themes, sample data, or a dashboard. Fabric auth helpers, a connector-capable client, and agent guidance are included. Build the frontend yourself.
+An Astro static starting point for Fabric Apps, without React, charts, grids, components, sample data, or a dashboard. Fabric auth helpers, a connector-capable client, Style Dictionary design tokens, and agent guidance are included. Build the frontend yourself.
 
 The catalog entry is named `api-service` to support that selector. It creates an Astro app, not a pre-built REST service. The app files live in [templates/api-service](templates/api-service/README.md); repository tooling and notes are not copied into generated apps.
 
 ## Create an app
 
-Install Bun and Node **22.12+ within 22.x, or 24.x**, including npm and Git. The Astro and Rayfin versions have overlapping runtime requirements; Node 20 and 26 are not supported by this template.
+Install Node **22.12+ within 22.x, or 24.x**, including npm and Git. The Astro and Rayfin versions have overlapping runtime requirements; Node 20 and 26 are not supported by this template. The template uses npm only, because the Rayfin CLI installs and runs its internal operations with npm.
 
-From a clean directory, choose one:
+From a clean directory:
 
 ```sh
 npx --yes --package @microsoft/rayfin-cli@1.36.2 rayfin init my-app -t https://github.com/MichaelVerdegaal/AstroFabricAppTemplate.git --template-name api-service --yes
-bunx --package @microsoft/rayfin-cli@1.36.2 rayfin init my-app -t https://github.com/MichaelVerdegaal/AstroFabricAppTemplate.git --template-name api-service --yes --skip-install
 ```
 
-The npm form uses the CLI's npm installer. The Bun form skips that installer; continue with:
+Then:
 
 ```sh
 cd my-app
-bun install
-bun run check
-bun run build
-bun run dev
+npm run check
+npm run build
+npm run dev
 ```
 
-There is no npm package called `rayfin`: bare `npx rayfin` / `bunx rayfin` require a previously installed CLI. Inside the generated app, the local `@microsoft/rayfin-cli` dependency provides both commands. The correct repository name ends in **Template**, not **Templat**.
+There is no npm package called `rayfin`: bare `npx rayfin` requires a previously installed CLI. Inside the generated app, the local `@microsoft/rayfin-cli` dependency provides the command. The correct repository name ends in **Template**, not **Templat**.
 
-For npm-scaffolded apps that you want to manage with Bun, remove only the generated `package-lock.json`, then run `bun install`. Keep one lockfile per app. The CLI itself still requires npm for internal operations.
-
-See the [generated-app guide](templates/api-service/README.md) for auth wiring, connectors, optional services, browser checks, and deployment. Scaffolding and the frontend-only dev server do not provision a Fabric app.
+See the [generated-app guide](templates/api-service/README.md) for design tokens, auth wiring, connectors, optional services, browser checks, and deployment. Scaffolding and the frontend-only dev server do not provision a Fabric app.
 
 ## Test changes before publishing
 
 From this repository, install its pinned CLI and run the contract tests:
 
 ```sh
-bun install
-bun test
+npm install
+npm test
 ```
 
-The payload is a Bun workspace, so root installation also resolves its editor types without building inside the template directory. On Windows, `powershell -NoProfile -File scripts/smoke-test.ps1 -NodePath <supported-node-executable>` automates both scaffold paths, dependency installation, checks, builds, and generated-output contracts in fresh sibling `test/` directories. Use `-TemplateSource <git-url>` to exercise remote scaffolding after publishing.
+The payload is an npm workspace, so root installation also resolves its editor types without building inside the template directory. npm may place a few version-conflicting packages in `templates/api-service/node_modules/`; scaffolding does not copy that folder. On Windows, `powershell -NoProfile -File scripts/smoke-test.ps1 -NodePath <supported-node-executable>` automates scaffolding, dependency installation, checks, builds, and generated-output contracts in a fresh sibling `test/` directory. Use `-TemplateSource <git-url>` to exercise remote scaffolding after publishing.
 
 Scaffold into a fresh sibling directory, never over this checkout:
 
 ```sh
-bunx rayfin init ../test/my-app -t . --template-name api-service --yes --skip-install
+npx rayfin init ../test/my-app -t . --template-name api-service --yes
 ```
 
-In that generated app, run `bun install`, `bun run check`, and `bun run build`. Inspect its README/project names, auth settings, managed `.agents/skills/` and `.mcp.json`, and lack of source IDs/sample data. A parent CLI success message alone is insufficient: child configuration or installation failures can be warnings.
+In that generated app, run `npm install`, `npm run check`, and `npm run build`. Inspect its README/project names, auth settings, managed `.agents/skills/` and `.mcp.json`, generated `src/styles/tokens.css`, and lack of source IDs/sample data. A parent CLI success message alone is insufficient: child configuration or installation failures can be warnings. To check a generated app against the contracts, run `ASTRO_SMOKE_DIRS=../test/my-app npm test` (Windows: set the variable first).
 
-For npm coverage, repeat using `npx rayfin init` from this installed repository, without `--skip-install`, into a different fresh folder. After publishing, repeat the package-qualified commands above against the remote URL.
+After publishing, repeat the package-qualified command above against the remote URL.
 
-Do not run installs/builds inside `templates/api-service/`: local template copying ignores `.gitignore`. It can copy ignored `.env`, `dist`, and other local artifacts. Keep that directory clean and test generated apps instead.
+Do not run installs/builds inside `templates/api-service/`: local template copying ignores `.gitignore`. It can copy ignored `.env`, `dist`, `src/styles/tokens.css`, and other local artifacts. Keep that directory clean and test generated apps instead.
 
 ## Publish a release
 

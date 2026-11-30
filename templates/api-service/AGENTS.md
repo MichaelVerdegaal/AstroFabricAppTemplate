@@ -5,12 +5,19 @@
 - Read this file, then `.agents/skills/rayfin/SKILL.md` and relevant managed connector/functions skills.
 - Read installed Rayfin package docs before changing API usage. Start with `node_modules/@microsoft/rayfin-guide/assets/docs/known-limitations.md` before entities or queries. Installed docs override these notes.
 - Run commands from the directory containing `rayfin/rayfin.yml`. Check Git status before editing.
-- Use Bun for dependencies/scripts; keep all `@microsoft/rayfin-*` versions aligned with the CLI. Node 22.12+ (22.x) or 24.x and npm remain required by the CLI.
+- Use npm for dependencies/scripts and `npx rayfin` for the CLI. Do not add Bun, pnpm, or Yarn lockfiles. Keep all `@microsoft/rayfin-*` versions aligned with the CLI. Node 22.12+ (22.x) or 24.x is required.
 
 ## Frontend
 
 - Astro static output only. No React, JSX/TSX, islands, or SSR adapter.
-- The starting page is deliberately unstyled. Do not assume a component library, charting library, theme, formatting engine, or grid exists. Add dependencies only for a concrete requirement.
+- Do not assume a component library, charting library, formatting engine, or grid exists. Add dependencies only for a concrete requirement.
+
+## Design tokens
+
+- Token sources are DTCG JSON in `tokens/`. Style Dictionary builds them into `src/styles/tokens.css` via `npm run tokens`, which `dev`, `check`, and `build` run first. Never edit or commit the generated CSS.
+- Style with `var(--token-name)`. Prefer semantic tokens (`--color-text-default`, `--color-surface`, `--color-status-danger`) over base palette tokens (`--color-neutral-900`). Do not hardcode colors, spacing, radii, font sizes, or shadows that a token covers.
+- Import `src/styles/tokens.css` once per page or in a shared layout.
+- Need a value no token covers: add a token to the right file in `tokens/` (semantic tokens reference palette tokens with `{color.brand.500}` syntax), then run `npm run tokens`. Do not rename or remove existing tokens without checking every usage.
 - Keep Fabric auth in `src/lib/rayfin.ts`. Initialize embedded auth in browser scripts; invoke popup sign-in directly from a user gesture. Wire the app's own signed-out/authenticated UI before adding protected content.
 - Fetch data in browser scripts after authentication, never in Astro frontmatter. Never serialize credentials, sessions, tokens, connection strings, or secret values into HTML or `VITE_*`/`PUBLIC_*` variables.
 - Use semantic HTML, keyboard controls, visible focus, and responsive layouts without fixed body minimum widths. Data views need loading, empty, and real error states.
@@ -24,13 +31,13 @@
 - Use `ConnectorsRayfinClient`, generated schemas/config, and delegated connector auth. Semantic models also require `fabricSemanticModel()` registered under the same alias in the second client constructor argument. Do not add direct Execute Queries REST calls, another auth provider, or a second semantic-model SDK.
 - Check `status === "success"` before reading semantic query tables; surface error category/message on failure. Test DAX before integrating it; use exact returned column names. Bound result sets, aggregate at source, reuse results, and never replace a failed query with mock data.
 - App-owned data: read data/permissions docs; add explicit entity permissions, `@text({ max: N })`, register entities in `rayfin/data/schema.ts`, and set `services.data.dialect: mssql`. Use standard decorators, never `experimentalDecorators` or `emitDecoratorMetadata`.
-- Functions: read installed functions docs, use `bunx rayfin functions init`, then update the client's functions schema and browser invocation. Remove scaffold examples not needed by the app. Keep secrets server-side.
-- Storage/deep links: read installed docs or `bunx rayfin docs discover` for supported packages before enabling. Do not guess service flags or imply installation alone enables host capabilities.
+- Functions: read installed functions docs, use `npx rayfin functions init`, then update the client's functions schema and browser invocation. Remove scaffold examples not needed by the app. Keep secrets server-side.
+- Storage/deep links: read installed docs or `npx rayfin docs discover` for supported packages before enabling. Do not guess service flags or imply installation alone enables host capabilities.
 
 ## Verification and deployment boundary
 
-- `bun run dev` starts Astro only, without backend provisioning. `bunx rayfin dev` can provision on first run; require an approved target workspace first.
-- Run `bun run check` and `bun run build` after edits. Validate browser behavior at desktop and narrow embed/mobile sizes, including overflow, loading, empty, error, keyboard interactions, formatting, and app-origin console errors.
+- `npm run dev` starts Astro only, without backend provisioning. `npx rayfin dev` can provision on first run; require an approved target workspace first.
+- Run `npm run check` and `npm run build` after edits. Validate browser behavior at desktop and narrow embed/mobile sizes, including overflow, loading, empty, error, keyboard interactions, formatting, and app-origin console errors.
 - A successful local build does not prove SSO or connector access. For integration checks use an existing Fabric app's portal `devUri` flow and a permitted user. Never enter credentials or inspect tokens.
-- Do not provision or deploy without an explicit request and named target workspace. Run `bunx rayfin up --dry-run --workspace "<workspace>"` first. Review existing-item changes before a real deployment; never use `--force` without approval of listed destructive operations.
+- Do not provision or deploy without an explicit request and named target workspace. Run `npx rayfin up --dry-run --workspace "<workspace>"` first. Review existing-item changes before a real deployment; never use `--force` without approval of listed destructive operations.
 - Report browser, Fabric SSO, live-data, and deployment checks as not tested unless actually run.
