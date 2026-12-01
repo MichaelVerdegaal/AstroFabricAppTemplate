@@ -6,9 +6,7 @@
 
 body {
 	margin: 0;
-	font-family: var(--font-family-sans);
-	font-size: var(--font-size-md);
-	line-height: var(--font-line-height-normal);
+	font: var(--dfg-typography-body-md);
 	color: var(--dfg-color-text-default);
 	background: var(--dfg-color-surface-page);
 }
@@ -18,11 +16,14 @@ h2,
 h3,
 h4,
 h5,
-h6 {
-	font-family: var(--font-family-heading);
-}
+h6 { font-family: var(--dfg-font-family-heading); }
+
+h1 { font: var(--dfg-typography-heading-1); }
+h2 { font: var(--dfg-typography-heading-2); }
+h3 { font: var(--dfg-typography-heading-3); }
+code { font: var(--dfg-typography-code); }
 
 :focus-visible {
-	outline: var(--border-width-focus) solid var(--dfg-color-border-focus);
-	outline-offset: 2px;
+	outline: var(--dfg-border-width-strong) solid var(--dfg-color-border-focus);
+	outline-offset: var(--dfg-border-width-strong);
 }

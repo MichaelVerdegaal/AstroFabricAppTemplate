@@ -34,9 +34,9 @@
 ## Design tokens
 
 - Use the `dfg-design-system` skill when designing or reviewing a page, component, chart or CSS change.
-- Use the shipped DFG export for color and spacing. Prefer semantic roles (`--dfg-color-text-default`, `--dfg-color-surface-default`, `--dfg-color-text-danger`) over palette values. Do not hand-edit `src/styles/dfg.css` or `src/styles/dfg-dark.css`; rebuild and copy them from the DFG Design System.
+- Use the shipped `--dfg-*` export for color, typography, spacing, shape, icons, elevation and motion. Prefer semantic roles (`--dfg-color-text-default`, `--dfg-color-surface-default`, `--dfg-color-text-danger`) over palette values. Set `data-brand` on the app or a section to choose one of the seven brand families (`blue`, `red`, `green`, `pink`, `yellow`, `aqua`, `purple`); omit it for neutral controls.
 - Keep light as the default. The experimental dark overrides apply only with `data-theme="dark"` on `<html>`; do not enable them automatically.
-- For typography, radii, border widths, shadows, and durations, use the app-local tokens in `tokens/`. Style Dictionary builds them into `src/styles/tokens.css` via `npm run tokens`, which `dev`, `check`, and `build` run first. Never edit or commit that file.
+- Refresh `src/styles/dfg*.css` and `src/styles/assets/` from the DFG Design System build. Do not hand-edit generated files or add a duplicate app-local token build.
 - `src/main.tsx` imports the token stylesheets once for the whole app. Do not import them again in components or hardcode a value that a token covers.
 
 ## Data and services

@@ -13,9 +13,9 @@
 	max-width: 26rem;
 	padding: var(--dfg-space-8) var(--dfg-space-6);
 	background: var(--dfg-color-surface-default);
-	border: var(--border-width-thin) solid var(--dfg-color-border-default);
-	border-radius: var(--radius-lg);
-	box-shadow: var(--shadow-md);
+	border: var(--dfg-border-width-default) solid var(--dfg-color-border-default);
+	border-radius: var(--dfg-radius-xl);
+	box-shadow: var(--dfg-shadow-md);
 	text-align: center;
 }
 
@@ -25,23 +25,25 @@
 
 .title {
 	margin: 0;
-	font-size: var(--font-size-xl);
-	line-height: var(--font-line-height-tight);
+	font: var(--dfg-typography-heading-2);
 }
 
 .hint {
 	color: var(--dfg-color-text-subtle);
-	font-size: var(--font-size-sm);
+	font: var(--dfg-typography-body-sm);
 }
 
 .primaryButton,
 .secondaryButton {
 	padding: var(--dfg-space-3) var(--dfg-space-4);
-	border-radius: var(--radius-md);
-	font: inherit;
-	font-weight: var(--font-weight-semibold);
+	border-radius: var(--dfg-radius-lg);
+	font: var(--dfg-typography-label);
 	cursor: pointer;
-	transition: background-color var(--duration-fast);
+	transition: background-color var(--dfg-motion-duration-fast) var(--dfg-motion-easing-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.primaryButton, .secondaryButton { transition: none; }
 }
 
 .primaryButton {
@@ -64,7 +66,7 @@
 }
 
 .secondaryButton {
-	border: var(--border-width-thin) solid var(--dfg-color-border-strong);
+	border: var(--dfg-border-width-default) solid var(--dfg-color-border-strong);
 	background: var(--dfg-color-surface-default);
 	color: var(--dfg-color-text-default);
 }
@@ -75,16 +77,12 @@
 
 .error {
 	padding: var(--dfg-space-3);
-	border-radius: var(--radius-md);
+	border-radius: var(--dfg-radius-lg);
 	background: var(--dfg-color-surface-sunken);
 	color: var(--dfg-color-text-danger);
-	font-size: var(--font-size-sm);
+	font: var(--dfg-typography-body-sm);
 	text-align: left;
 	overflow-wrap: anywhere;
-}
-
-.hint code {
-	font-family: var(--font-family-mono);
 }
 
 .linkButton {
@@ -98,5 +96,5 @@
 }
 
 .linkButton:hover {
-	text-decoration-thickness: var(--border-width-focus);
+	text-decoration-thickness: var(--dfg-border-width-strong);
 }

@@ -20,7 +20,22 @@ const PROJECT_SKILLS = ["fabric-auth", "dfg-design-system"];
 const ORGANIZATION_SKILLS = ["app-intake", "approved-data-use", "solution-review", "release-request", "handoff-and-support"];
 const SKILL_VERSION_RE = /^\s*version:\s*"?([\d.]+)"?\s*$/m;
 const GENERATED_TOKENS = join("src", "styles", "tokens.css");
-const DFG_STYLESHEETS = ["dfg.css", "dfg-dark.css"].map((name) => join("src", "styles", name));
+const DFG_STYLESHEETS = ["dfg.css", "dfg-fonts.css", "dfg-dark.css"].map((name) => join("src", "styles", name));
+const DFG_ASSETS = [
+	"favicon.ico",
+	"logo.png",
+	"logo-white.png",
+	"logo-text.png",
+	"logo-white-text.png",
+	"fonts/Halyard-Text-Book.ttf",
+	"fonts/Halyard-Text-Medium-Italic.ttf",
+	"fonts/Aptos.ttf",
+	"fonts/Aptos-SemiBold.ttf",
+	"fonts/paper-mono-variable.woff2",
+	"fonts/paper-mono-OFL.txt",
+].map((name) => join("src", "styles", "assets", name));
+const PETALS = ["blue", "red", "green", "pink", "yellow", "aqua", "purple"];
+const BINARY_ASSET_RE = /\.(?:png|ico|woff2|ttf)$/;
 
 function readText(directory, path) {
 	return readFileSync(join(directory, path), "utf8");
@@ -50,9 +65,11 @@ test("payload stays clean, source-free and Tailwind-free", () => {
 			["dist", ".astro", ".temp"].includes(part) ||
 			part === ".env" || (part.startsWith(".env.") && part !== ".env.example"),
 		), false, file);
-		const text = readText(template, file);
-		assert.equal(SOURCE_ID_RE.test(text), false, file);
-		if (file.endsWith(".css")) assert.doesNotMatch(text, TAILWIND_RE, file);
+		if (!BINARY_ASSET_RE.test(file)) {
+			const text = readText(template, file);
+			assert.equal(SOURCE_ID_RE.test(text), false, file);
+			if (file.endsWith(".css")) assert.doesNotMatch(text, TAILWIND_RE, file);
+		}
 		assert.notEqual(file, GENERATED_TOKENS, "generated tokens must not ship in the payload");
 		assert.doesNotMatch(file, /(^|[\\/])(bun\.lockb?|yarn\.lock|pnpm-lock\.yaml)$/, file);
 	}
@@ -67,27 +84,31 @@ test("payload stays clean, source-free and Tailwind-free", () => {
 	assert.match(readText(template, "rayfin/rayfin.yml"), /^\s*folder: dist$/m);
 });
 
-test("app-local design tokens build before dev, check and build", () => {
+test("the app imports the shared DFG export without a local token generator", () => {
 	const manifest = JSON.parse(readText(template, "package.json"));
-	assert.ok(manifest.devDependencies["style-dictionary"]);
-	assert.match(manifest.scripts.tokens, /^style-dictionary build --config style-dictionary.config.json$/);
-	for (const script of ["predev", "precheck", "prebuild"]) assert.equal(manifest.scripts[script], "npm run tokens");
-	assert.match(manifest.scripts["build:fabric"], /npm run build$/);
-	const config = JSON.parse(readText(template, "style-dictionary.config.json"));
-	const css = config.platforms.css;
-	assert.equal(join(css.buildPath, css.files[0].destination), GENERATED_TOKENS);
-	assert.ok(readdirSync(join(template, "tokens")).some((name) => name.endsWith(".json")));
-	assert.match(readText(template, ".gitignore"), /^src\/styles\/tokens\.css$/m);
-	assert.match(readText(template, "src/main.tsx"), /import "\.\/styles\/tokens\.css";/);
+	assert.equal(manifest.devDependencies["style-dictionary"], undefined);
+	assert.ok(!existsSync(join(template, "style-dictionary.config.json")));
+	const imports = [...readText(template, "src/main.tsx").matchAll(/^import "\.\/(styles\/[^"]+)";$/gm)]
+		.map(([, path]) => join("src", path));
+	assert.deepEqual(imports, [...DFG_STYLESHEETS, join("src", "styles", "global.css")]);
+	const [light, fonts, dark] = DFG_STYLESHEETS.map((file) => readText(template, file));
+	for (const petal of PETALS) {
+		assert.ok(light.includes(`--dfg-gradient-petal-${petal}:`), petal);
+		assert.ok(light.includes(`[data-brand="${petal}"]`), petal);
+		assert.ok(dark.includes(`[data-theme="dark"] [data-brand="${petal}"]`), petal);
+	}
+	assert.match(light, /--dfg-gradient-petal-blue:[^;]*var\(--dfg-color-petal-blue-middle\) 72%/);
+	assert.match(light, /--dfg-gradient-petal-yellow:[^;]*var\(--dfg-color-petal-yellow-middle\) 34%/);
+	assert.match(fonts, /url\("\.\/assets\/fonts\/paper-mono-variable\.woff2"\)/);
+	for (const file of DFG_ASSETS) assert.ok(existsSync(join(template, file)), file);
 });
 
-test("the light DFG export defines the color and spacing used by the starter styles", () => {
+test("starter styles use only tokens defined by the shared DFG export", () => {
 	const light = readText(template, DFG_STYLESHEETS[0]);
 	for (const file of ["src/styles/global.css", "src/App.module.css", "src/auth/AuthGate.module.css"]) {
 		const css = readText(template, file);
 		assert.match(css, /var\(--dfg-(?:color|space)-/);
-		assert.doesNotMatch(css, /var\(--(?:color|space)-/);
-		for (const [, token] of css.matchAll(/var\((--dfg-[\w-]+)\)/g)) {
+		for (const [, token] of css.matchAll(/var\((--[\w-]+)/g)) {
 			assert.ok(light.includes(`${token}:`), `${file}: missing ${token} in the light export`);
 		}
 	}
@@ -125,6 +146,7 @@ test("protected content renders inside the auth gate", () => {
 	const rayfin = readText(template, "src/lib/rayfin.ts");
 	assert.match(rayfin, /^import \{[^}]*initEmbeddedAuth[^}]*\} from "@microsoft\/rayfin-auth-provider-fabric";$/m, "provider must be imported statically");
 	for (const file of listFiles(join(template, "src"))) {
+		if (BINARY_ASSET_RE.test(file)) continue;
 		const text = readText(join(template, "src"), file);
 		assert.doesNotMatch(text, /import\(\s*["']@microsoft\/rayfin-auth-provider-fabric/, `${file}: no lazy provider import`);
 		assert.doesNotMatch(text, /onAuthStateChange|@azure\/msal/, file);
@@ -197,7 +219,11 @@ for (const directory of (process.env.SMOKE_DIRS ?? "").split(delimiter).filter(B
 		assert.doesNotMatch(readText(directory, "README.md"), /\{\{PROJECT_NAME\}\}/);
 		assert.equal(readText(directory, "AGENTS.md"), readText(template, "AGENTS.md"));
 		assert.equal(readText(directory, "src/lib/rayfin.ts"), readText(template, "src/lib/rayfin.ts"));
-		assert.equal(readText(directory, SKILL_PATH), readText(directory, join(".agents", "skills", "rayfin", "SKILL.md")), "Copilot skill drifted from the CLI-installed skill");
+		assert.equal(
+			readText(directory, SKILL_PATH).replaceAll("\r\n", "\n"),
+			readText(directory, join(".agents", "skills", "rayfin", "SKILL.md")).replaceAll("\r\n", "\n"),
+			"Copilot skill drifted from the CLI-installed skill",
+		);
 		assert.equal(config.services.staticHosting.assetAccess, "protected");
 		for (const skill of ["rayfin", "rayfin-connectors", "rayfin-functions"]) {
 			assert.ok(existsSync(join(directory, ".agents", "skills", skill, "SKILL.md")), skill);
@@ -210,13 +236,18 @@ for (const directory of (process.env.SMOKE_DIRS ?? "").split(delimiter).filter(B
 		assert.ok(existsSync(join(directory, ".github", "workflows", "deploy.yml")));
 		for (const name of [...PROJECT_SKILLS, ...ORGANIZATION_SKILLS]) assert.ok(existsSync(join(directory, ".github", "skills", name, "SKILL.md")), name);
 		assert.equal(readdirSync(directory).some((name) => name.startsWith(".env.") && name !== ".env.example"), false);
-		assert.match(readText(directory, GENERATED_TOKENS), /--font-family-heading:/);
+		assert.ok(!existsSync(join(directory, GENERATED_TOKENS)));
 		for (const file of DFG_STYLESHEETS) assert.equal(readText(directory, file), readText(template, file));
+		for (const file of DFG_ASSETS) assert.deepEqual(readFileSync(join(directory, file)), readFileSync(join(template, file)), file);
 		const dist = join(directory, "dist");
 		const built = listFiles(dist);
 		assert.ok(built.includes("index.html"));
 		const css = built.filter((file) => file.endsWith(".css")).map((file) => readText(dist, file)).join("\n");
-		assert.match(css, /--font-family-heading:/);
+		assert.match(css, /--dfg-font-family-heading:/);
+		assert.match(css, /paper-mono-variable-[\w-]+\.woff2/);
+		for (const name of ["favicon", "logo", "logo-white"]) {
+			assert.ok(built.some((file) => new RegExp(`[\\\\/]${name}-[\\w-]+\\.${name === "favicon" ? "ico" : "png"}$`).test(file)), name);
+		}
 		assert.match(css, /:root\s*\{[^}]*--dfg-space-4:/);
 		assert.match(css, /:root\s*\{[^}]*--dfg-color-surface-page:/);
 		assert.match(css, /\[data-theme=["']?dark["']?\]\s*\{[^}]*--dfg-color-surface-page:/);

@@ -3,6 +3,69 @@
  */
 
 :root {
+  --dfg-shadow-sm: 0px 1px 2px 0px rgb(9.4118% 10.196% 10.98% / 0.12), 0px 1px 3px 0px rgb(9.4118% 10.196% 10.98% / 0.08);
+  --dfg-shadow-md: 0px 4px 8px 0px rgb(9.4118% 10.196% 10.98% / 0.12), 0px 2px 4px 0px rgb(9.4118% 10.196% 10.98% / 0.08);
+  --dfg-shadow-lg: 0px 12px 24px 0px rgb(9.4118% 10.196% 10.98% / 0.16), 0px 4px 8px 0px rgb(9.4118% 10.196% 10.98% / 0.08);
+  --dfg-shadow-disc: 0px 8px 16px 0px rgb(0% 0% 0% / 0.16);
+  --dfg-elevation-z-base: 0;
+  --dfg-elevation-z-sticky: 100;
+  --dfg-elevation-z-dropdown: 200;
+  --dfg-elevation-z-overlay: 300;
+  --dfg-elevation-z-dialog: 400;
+  --dfg-elevation-z-toast: 500;
+  --dfg-elevation-z-tooltip: 600;
+  --dfg-icon-size-sm: 16px;
+  --dfg-icon-size-md: 20px;
+  --dfg-icon-size-lg: 24px;
+  --dfg-icon-size-xl: 32px;
+  --dfg-motion-duration-fast: 0.15s;
+  --dfg-motion-duration-normal: 0.3s;
+  --dfg-motion-duration-slow: 0.5s;
+  --dfg-motion-easing-default: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --dfg-color-brand-primary-blue: #24387d;
+  --dfg-color-brand-primary-red: #c72d2e;
+  --dfg-color-petal-blue-start: #009ee2;
+  --dfg-color-petal-blue-middle: #0068b2;
+  --dfg-color-petal-blue-end: #4f388c;
+  --dfg-color-petal-red-start: #e64610;
+  --dfg-color-petal-red-middle: #a92321;
+  --dfg-color-petal-red-end: #a92321;
+  --dfg-color-petal-green-start: #ccd400;
+  --dfg-color-petal-green-middle: #5baf30;
+  --dfg-color-petal-green-end: #009d66;
+  --dfg-color-petal-pink-start: #f19cc3;
+  --dfg-color-petal-pink-middle: #e20613;
+  --dfg-color-petal-pink-end: #a92321;
+  --dfg-color-petal-yellow-start: #e64610;
+  --dfg-color-petal-yellow-middle: #f0d600;
+  --dfg-color-petal-yellow-end: #c7d300;
+  --dfg-color-petal-aqua-start: #0084c1;
+  --dfg-color-petal-aqua-middle: #009bb5;
+  --dfg-color-petal-aqua-end: #009540;
+  --dfg-color-petal-purple-start: #f5b8d4;
+  --dfg-color-petal-purple-middle: #ba0a80;
+  --dfg-color-petal-purple-end: #402682;
+  --dfg-color-neutral-white: #ffffff;
+  --dfg-color-neutral-mist: #eeeeee;
+  --dfg-color-neutral-graphite: #555555;
+  --dfg-color-neutral-charcoal: #181a1c;
+  --dfg-color-surface-scrim: rgba(24, 26, 28, 0.6);
+  --dfg-color-text-subtle: #636363;
+  --dfg-color-text-brand: #2f3236;
+  --dfg-color-text-success: #126641;
+  --dfg-color-text-warning: #755400;
+  --dfg-color-border-default: #dddddd;
+  --dfg-color-border-strong: #767676;
+  --dfg-color-background-brand-bold-hovered: #222427;
+  --dfg-radius-none: 0px;
+  --dfg-radius-sm: 2px;
+  --dfg-radius-md: 4px;
+  --dfg-radius-lg: 8px;
+  --dfg-radius-xl: 16px;
+  --dfg-radius-full: 9999px;
+  --dfg-border-width-default: 1px;
+  --dfg-border-width-strong: 2px;
+  --dfg-border-width-heavy: 4px;
   --dfg-space-0: 0rem;
   --dfg-space-1: 0.25rem;
   --dfg-space-2: 0.5rem;
@@ -13,25 +76,153 @@
   --dfg-space-12: 3rem;
   --dfg-space-16: 4rem;
   --dfg-space-20: 5rem;
-  --dfg-color-navy: #24387d;
-  --dfg-color-surface-page: #ffffff;
-  --dfg-color-surface-default: #ffffff;
-  --dfg-color-surface-raised: #ffffff;
-  --dfg-color-surface-sunken: #eeeeee;
-  --dfg-color-surface-scrim: rgba(24, 26, 28, 0.6);
-  --dfg-color-text-default: #555555;
-  --dfg-color-text-subtle: #636363;
-  --dfg-color-text-brand: #24387d;
-  --dfg-color-text-inverse: #ffffff;
-  --dfg-color-text-info: #0068b2;
-  --dfg-color-text-success: #126641;
-  --dfg-color-text-warning: #755400;
-  --dfg-color-text-danger: #a92321;
-  --dfg-color-border-default: #dddddd;
-  --dfg-color-border-strong: #767676;
-  --dfg-color-border-focus: #24387d;
-  --dfg-color-background-brand-bold: #24387d;
+  --dfg-font-family-heading: 'Halyard Text', halyard-text, Aptos, sans-serif;
+  --dfg-font-family-sans: Aptos, sans-serif;
+  --dfg-font-family-mono: 'Paper Mono', Consolas, ui-monospace, monospace;
+  --dfg-font-size-sm: 0.875rem;
+  --dfg-font-size-md: 1rem;
+  --dfg-font-size-lg: 1.25rem;
+  --dfg-font-size-xl: 1.75rem;
+  --dfg-font-size-2xl: 2rem;
+  --dfg-font-size-3xl: 2.5rem;
+  --dfg-font-weight-light: 300;
+  --dfg-font-weight-regular: 400;
+  --dfg-font-weight-medium: 500;
+  --dfg-font-weight-semibold: 600;
+  --dfg-font-weight-bold: 700;
+  --dfg-font-line-height-tight: 1.2;
+  --dfg-font-line-height-snug: 1.214;
+  --dfg-font-line-height-heading: 1.25;
+  --dfg-font-line-height-label: 1.429;
+  --dfg-font-line-height-normal: 1.5;
+  --dfg-font-line-height-card: 1.6;
+  --dfg-font-letter-spacing-normal: 0rem;
+  --dfg-font-letter-spacing-editorial: 0.1rem;
+  --dfg-gradient-petal-blue: linear-gradient(to right, var(--dfg-color-petal-blue-start) 0%, var(--dfg-color-petal-blue-middle) 72%, var(--dfg-color-petal-blue-end) 100%);
+  --dfg-gradient-petal-red: linear-gradient(to right, var(--dfg-color-petal-red-start) 0%, var(--dfg-color-petal-red-middle) 34%, var(--dfg-color-petal-red-end) 100%);
+  --dfg-gradient-petal-green: linear-gradient(to right, var(--dfg-color-petal-green-start) 0%, var(--dfg-color-petal-green-middle) 34%, var(--dfg-color-petal-green-end) 100%);
+  --dfg-gradient-petal-pink: linear-gradient(to right, var(--dfg-color-petal-pink-start) 0%, var(--dfg-color-petal-pink-middle) 34%, var(--dfg-color-petal-pink-end) 100%);
+  --dfg-gradient-petal-yellow: linear-gradient(to right, var(--dfg-color-petal-yellow-start) 0%, var(--dfg-color-petal-yellow-middle) 34%, var(--dfg-color-petal-yellow-end) 100%);
+  --dfg-gradient-petal-aqua: linear-gradient(to right, var(--dfg-color-petal-aqua-start) 0%, var(--dfg-color-petal-aqua-middle) 34%, var(--dfg-color-petal-aqua-end) 100%);
+  --dfg-gradient-petal-purple: linear-gradient(to right, var(--dfg-color-petal-purple-start) 0%, var(--dfg-color-petal-purple-middle) 34%, var(--dfg-color-petal-purple-end) 100%);
+  --dfg-color-petal-blue-mono: var(--dfg-color-petal-blue-middle);
+  --dfg-color-petal-red-mono: var(--dfg-color-petal-red-middle);
+  --dfg-color-petal-green-mono: var(--dfg-color-petal-green-middle);
+  --dfg-color-petal-pink-mono: var(--dfg-color-petal-pink-middle);
+  --dfg-color-petal-yellow-mono: var(--dfg-color-petal-yellow-middle);
+  --dfg-color-petal-aqua-mono: var(--dfg-color-petal-aqua-middle);
+  --dfg-color-petal-purple-mono: var(--dfg-color-petal-purple-middle);
+  --dfg-color-navy: var(--dfg-color-brand-primary-blue);
+  --dfg-color-surface-page: var(--dfg-color-neutral-white);
+  --dfg-color-surface-default: var(--dfg-color-neutral-white);
+  --dfg-color-surface-raised: var(--dfg-color-neutral-white);
+  --dfg-color-surface-sunken: var(--dfg-color-neutral-mist);
+  --dfg-color-text-default: var(--dfg-color-neutral-graphite);
+  --dfg-color-text-inverse: var(--dfg-color-neutral-white);
+  --dfg-color-text-info: var(--dfg-color-petal-blue-middle);
+  --dfg-color-text-danger: var(--dfg-color-petal-red-end);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold-pressed: var(--dfg-color-neutral-charcoal);
+  --dfg-color-background-selected: var(--dfg-color-neutral-mist);
+  --dfg-typography-display: italic var(--dfg-font-weight-medium) var(--dfg-font-size-3xl)/var(--dfg-font-line-height-tight) var(--dfg-font-family-heading);
+  --dfg-typography-heading-1: italic var(--dfg-font-weight-medium) var(--dfg-font-size-2xl)/var(--dfg-font-line-height-heading) var(--dfg-font-family-heading);
+  --dfg-typography-heading-2: italic var(--dfg-font-weight-medium) var(--dfg-font-size-xl)/var(--dfg-font-line-height-snug) var(--dfg-font-family-heading);
+  --dfg-typography-heading-3: italic var(--dfg-font-weight-medium) var(--dfg-font-size-lg)/var(--dfg-font-line-height-card) var(--dfg-font-family-heading);
+  --dfg-typography-quote: italic var(--dfg-font-weight-light) var(--dfg-font-size-lg)/var(--dfg-font-line-height-normal) var(--dfg-font-family-heading);
+  --dfg-typography-body-md: var(--dfg-font-weight-regular) var(--dfg-font-size-md)/var(--dfg-font-line-height-normal) var(--dfg-font-family-sans);
+  --dfg-typography-body-sm: var(--dfg-font-weight-regular) var(--dfg-font-size-sm)/var(--dfg-font-line-height-label) var(--dfg-font-family-sans);
+  --dfg-typography-label: var(--dfg-font-weight-semibold) var(--dfg-font-size-sm)/var(--dfg-font-line-height-label) var(--dfg-font-family-sans);
+  --dfg-typography-code: var(--dfg-font-weight-regular) var(--dfg-font-size-sm)/var(--dfg-font-line-height-label) var(--dfg-font-family-mono);
+}
+
+[data-brand="blue"] {
   --dfg-color-background-brand-bold-hovered: #1e2e69;
   --dfg-color-background-brand-bold-pressed: #172451;
   --dfg-color-background-selected: #ebf3fa;
+  --dfg-color-brand-start: var(--dfg-color-petal-blue-start);
+  --dfg-color-brand-end: var(--dfg-color-petal-blue-end);
+  --dfg-color-text-brand: var(--dfg-color-brand-primary-blue);
+  --dfg-gradient-brand: var(--dfg-gradient-petal-blue);
+  --dfg-color-brand-mono: var(--dfg-color-petal-blue-mono);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+}
+
+[data-brand="red"] {
+  --dfg-color-background-brand-bold-hovered: #8d1c1b;
+  --dfg-color-background-brand-bold-pressed: #731615;
+  --dfg-color-background-selected: #fceeef;
+  --dfg-color-brand-start: var(--dfg-color-petal-red-start);
+  --dfg-color-brand-end: var(--dfg-color-petal-red-end);
+  --dfg-color-text-brand: var(--dfg-color-petal-red-end);
+  --dfg-gradient-brand: var(--dfg-gradient-petal-red);
+  --dfg-color-brand-mono: var(--dfg-color-petal-red-mono);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+}
+
+[data-brand="green"] {
+  --dfg-color-text-brand: #3b751d;
+  --dfg-color-background-brand-bold-hovered: #2f5e17;
+  --dfg-color-background-brand-bold-pressed: #244911;
+  --dfg-color-background-selected: #f0f6ea;
+  --dfg-color-brand-start: var(--dfg-color-petal-green-start);
+  --dfg-color-brand-end: var(--dfg-color-petal-green-end);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+  --dfg-gradient-brand: var(--dfg-gradient-petal-green);
+  --dfg-color-brand-mono: var(--dfg-color-petal-green-mono);
+}
+
+[data-brand="pink"] {
+  --dfg-color-text-brand: #b31259;
+  --dfg-color-background-brand-bold-hovered: #930e48;
+  --dfg-color-background-brand-bold-pressed: #740b38;
+  --dfg-color-background-selected: #fdf0f6;
+  --dfg-color-brand-start: var(--dfg-color-petal-pink-start);
+  --dfg-color-brand-end: var(--dfg-color-petal-pink-end);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+  --dfg-gradient-brand: var(--dfg-gradient-petal-pink);
+  --dfg-color-brand-mono: var(--dfg-color-petal-pink-mono);
+}
+
+[data-brand="yellow"] {
+  --dfg-color-text-brand: #755400;
+  --dfg-color-background-brand-bold-hovered: #5e4300;
+  --dfg-color-background-brand-bold-pressed: #473300;
+  --dfg-color-background-selected: #faf5db;
+  --dfg-color-brand-start: var(--dfg-color-petal-yellow-start);
+  --dfg-color-brand-end: var(--dfg-color-petal-yellow-end);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+  --dfg-gradient-brand: var(--dfg-gradient-petal-yellow);
+  --dfg-color-brand-mono: var(--dfg-color-petal-yellow-mono);
+}
+
+[data-brand="aqua"] {
+  --dfg-color-text-brand: #076e6e;
+  --dfg-color-background-brand-bold-hovered: #055a5a;
+  --dfg-color-background-brand-bold-pressed: #044747;
+  --dfg-color-background-selected: #e9f5f4;
+  --dfg-color-brand-start: var(--dfg-color-petal-aqua-start);
+  --dfg-color-brand-end: var(--dfg-color-petal-aqua-end);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+  --dfg-gradient-brand: var(--dfg-gradient-petal-aqua);
+  --dfg-color-brand-mono: var(--dfg-color-petal-aqua-mono);
+}
+
+[data-brand="purple"] {
+  --dfg-color-background-brand-bold-hovered: #341e6b;
+  --dfg-color-background-brand-bold-pressed: #281754;
+  --dfg-color-background-selected: #f3effa;
+  --dfg-color-brand-start: var(--dfg-color-petal-purple-start);
+  --dfg-color-brand-end: var(--dfg-color-petal-purple-end);
+  --dfg-color-text-brand: var(--dfg-color-petal-purple-end);
+  --dfg-gradient-brand: var(--dfg-gradient-petal-purple);
+  --dfg-color-brand-mono: var(--dfg-color-petal-purple-mono);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
 }

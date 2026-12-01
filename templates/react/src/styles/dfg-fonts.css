@@ -1,0 +1,107 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+@font-face {
+  font-family: "Halyard Text";
+  src: url("./assets/fonts/Halyard-Text-Light-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Halyard Text";
+  src: url("./assets/fonts/Halyard-Text-Book.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Halyard Text";
+  src: url("./assets/fonts/Halyard-Text-Book-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Halyard Text";
+  src: url("./assets/fonts/Halyard-Text-Medium-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Halyard Text";
+  src: url("./assets/fonts/Halyard-Text-SemiBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Halyard Text";
+  src: url("./assets/fonts/Halyard-Text-SemiBold-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aptos";
+  src: url("./assets/fonts/Aptos.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aptos";
+  src: url("./assets/fonts/Aptos-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aptos";
+  src: url("./assets/fonts/Aptos-SemiBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aptos";
+  src: url("./assets/fonts/Aptos-SemiBold-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aptos";
+  src: url("./assets/fonts/Aptos-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aptos";
+  src: url("./assets/fonts/Aptos-Bold-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Paper Mono";
+  src: url("./assets/fonts/paper-mono-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+}

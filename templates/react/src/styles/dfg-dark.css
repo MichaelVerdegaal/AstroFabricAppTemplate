@@ -3,24 +3,87 @@
  */
 
 [data-theme="dark"] {
-  --dfg-color-surface-page: #181a1c;
   --dfg-color-surface-default: #2f3236;
   --dfg-color-surface-raised: #43464b;
-  --dfg-color-surface-sunken: #181a1c;
   --dfg-color-surface-scrim: rgba(0, 0, 0, 0.6);
   --dfg-color-text-default: #f2f4f7;
   --dfg-color-text-subtle: #c9cdd1;
-  --dfg-color-text-brand: #a8d9ff;
-  --dfg-color-text-inverse: #181a1c;
+  --dfg-color-text-brand: #e2e5e9;
   --dfg-color-text-info: #a8d9ff;
   --dfg-color-text-success: #8edbb4;
   --dfg-color-text-warning: #f6d871;
   --dfg-color-text-danger: #ffaaa6;
   --dfg-color-border-default: #555a60;
   --dfg-color-border-strong: #a5abb1;
-  --dfg-color-border-focus: #a8d9ff;
-  --dfg-color-background-brand-bold: #a8d9ff;
+  --dfg-color-background-brand-bold-hovered: #eef0f3;
+  --dfg-color-background-selected: #393d42;
+  --dfg-color-surface-page: var(--dfg-color-neutral-charcoal);
+  --dfg-color-surface-sunken: var(--dfg-color-neutral-charcoal);
+  --dfg-color-text-inverse: var(--dfg-color-neutral-charcoal);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold-pressed: var(--dfg-color-neutral-white);
+}
+
+[data-theme="dark"][data-brand="blue"], [data-theme="dark"] [data-brand="blue"] {
+  --dfg-color-text-brand: #a8d9ff;
   --dfg-color-background-brand-bold-hovered: #c4e5ff;
   --dfg-color-background-brand-bold-pressed: #ddf0ff;
   --dfg-color-background-selected: #293849;
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+}
+
+[data-theme="dark"][data-brand="red"], [data-theme="dark"] [data-brand="red"] {
+  --dfg-color-text-brand: #ffaaa6;
+  --dfg-color-background-brand-bold-hovered: #ffc4c1;
+  --dfg-color-background-brand-bold-pressed: #ffdedb;
+  --dfg-color-background-selected: #422728;
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+}
+
+[data-theme="dark"][data-brand="green"], [data-theme="dark"] [data-brand="green"] {
+  --dfg-color-text-brand: #b8d95b;
+  --dfg-color-background-brand-bold-hovered: #c9e37c;
+  --dfg-color-background-brand-bold-pressed: #daed9e;
+  --dfg-color-background-selected: #2d3a21;
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+}
+
+[data-theme="dark"][data-brand="pink"], [data-theme="dark"] [data-brand="pink"] {
+  --dfg-color-background-brand-bold-hovered: #f6bad5;
+  --dfg-color-background-brand-bold-pressed: #fbd6e7;
+  --dfg-color-background-selected: #422735;
+  --dfg-color-text-brand: var(--dfg-color-petal-pink-start);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+}
+
+[data-theme="dark"][data-brand="yellow"], [data-theme="dark"] [data-brand="yellow"] {
+  --dfg-color-background-brand-bold-hovered: #f5e147;
+  --dfg-color-background-brand-bold-pressed: #f9eb85;
+  --dfg-color-background-selected: #3d3816;
+  --dfg-color-text-brand: var(--dfg-color-petal-yellow-middle);
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+}
+
+[data-theme="dark"][data-brand="aqua"], [data-theme="dark"] [data-brand="aqua"] {
+  --dfg-color-text-brand: #72dfd2;
+  --dfg-color-background-brand-bold-hovered: #92e7dd;
+  --dfg-color-background-brand-bold-pressed: #b2efe8;
+  --dfg-color-background-selected: #1e3b3a;
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
+}
+
+[data-theme="dark"][data-brand="purple"], [data-theme="dark"] [data-brand="purple"] {
+  --dfg-color-text-brand: #e6b3f5;
+  --dfg-color-background-brand-bold-hovered: #efcbf9;
+  --dfg-color-background-brand-bold-pressed: #f7e2fc;
+  --dfg-color-background-selected: #3b2845;
+  --dfg-color-border-focus: var(--dfg-color-text-brand);
+  --dfg-color-background-brand-bold: var(--dfg-color-text-brand);
 }

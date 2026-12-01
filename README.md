@@ -1,6 +1,6 @@
 # Use and publish the Fabric App template
 
-A React + Vite starting point for Fabric Apps, built for working with GitHub Copilot. It includes Fabric auth helpers, a connector-capable client, the DFG Design System's color and spacing export, app-local Style Dictionary tokens, agent guidance (`AGENTS.md`, the `rayfin` skill and five example organization skills in `.github/skills/`), a lockfile, and GitHub Actions workflows for pull-request checks and governed deployment. It has no Tailwind, component library, charts, grids, sample data, or dashboard.
+A React + Vite starting point for Fabric Apps, built for working with GitHub Copilot. It includes Fabric auth helpers, a connector-capable client, the DFG Design System's token export and artwork, agent guidance (`AGENTS.md`, the `rayfin` skill and five example organization skills in `.github/skills/`), a lockfile, and GitHub Actions workflows for pull-request checks and governed deployment. It has no Tailwind, component library, charts, grids, sample data, or dashboard.
 
 The catalog has one entry, `react`, in [templates/react](templates/react/README.md). Repository tooling and tests are not copied into generated apps.
 
@@ -60,13 +60,13 @@ cd ../test/my-app && npm run check && npm run build
 SMOKE_DIRS=../test/my-app npm test
 ```
 
-On Windows, set `SMOKE_DIRS` before `npm test` instead. Also inspect the README/project names, auth settings, `.agents/skills/`, `.github/skills/`, `.mcp.json`, the shipped DFG stylesheets and generated `src/styles/tokens.css`, and the lack of source IDs or sample data. A parent CLI success message alone is not enough: child configuration or installation failures can show as warnings. After publishing, repeat the package-qualified command above against the remote URL.
+On Windows, set `SMOKE_DIRS` before `npm test` instead. Also inspect the README/project names, auth settings, `.agents/skills/`, `.github/skills/`, `.mcp.json`, the shipped DFG stylesheets and assets, and the lack of source IDs or sample data. A parent CLI success message alone is not enough: child configuration or installation failures can show as warnings. After publishing, repeat the package-qualified command above against the remote URL.
 
-Do not install or build inside `templates/react/`: local template copying ignores `.gitignore` and can copy `.env`, `dist`, `src/styles/tokens.css`, and other local artifacts. Keep that directory clean and test generated apps instead.
+Do not install or build inside `templates/react/`: local template copying ignores `.gitignore` and can copy `.env`, `dist`, and other local artifacts. Keep that directory clean and test generated apps instead.
 
 ## Refresh the DFG token export
 
-The current snapshot comes from DFG Design System revision `1aaecbf`. On an updated design-system checkout, run `npm ci` and `npm run build`, then copy `build/tokens/dfg.css` and `build/tokens/dfg-dark.css` into `templates/react/src/styles/`. Commit both exports and update the revision here. The template does not need the design-system checkout, assets, or documentation CSS to build.
+The current snapshot comes from DFG Design System revision `83581fb`. On an updated design-system checkout, run `npm ci` and `npm run build`, then copy `dfg.css`, `dfg-dark.css`, `dfg-fonts.css`, and `assets/` from `build/tokens/` to `templates/react/src/styles/`. Sync `.github/skills/design-system/SKILL.md` from the design-system repo to `templates/react/.github/skills/dfg-design-system/SKILL.md`. Commit the refreshed files and update the revision here. Generated apps do not need the design-system checkout or its documentation CSS.
 
 ## Change dependencies
 

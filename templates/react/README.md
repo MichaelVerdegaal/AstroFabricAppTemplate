@@ -21,15 +21,15 @@ Open `http://127.0.0.1:5173`. Without Rayfin settings you see a "not connected" 
 
 ## Use the design tokens
 
-Use the DFG Design System's exported color and spacing properties in CSS Modules. For example, give a report panel a reading surface with `background: var(--dfg-color-surface-default)`, readable text with `color: var(--dfg-color-text-default)`, and 16 px of padding at the default font size with `padding: var(--dfg-space-4)`.
+Use the DFG Design System's exported `--dfg-*` properties in CSS Modules. For example, give a report panel a reading surface with `background: var(--dfg-color-surface-default)`, readable text with `color: var(--dfg-color-text-default)`, and 16 px of padding at the default font size with `padding: var(--dfg-space-4)`.
 
-`src/main.tsx` imports the bundled `src/styles/dfg.css` and then `src/styles/dfg-dark.css`. Light is the default. To test experimental dark mode, set `data-theme="dark"` on `<html>`; remove the attribute to return to light. The template does not include a theme switch.
+`src/main.tsx` imports the bundled `dfg.css`, `dfg-fonts.css`, and `dfg-dark.css` in that order. Light is the default. To test experimental dark mode, set `data-theme="dark"` on `<html>`; remove the attribute to return to light. The template does not include a theme switch. The header uses the full-color mark on light surfaces and the supplied white mark on dark surfaces.
 
-No DFG Design System checkout is needed to build an app. To update the bundled stylesheets, run `npm ci` and `npm run build` in the design-system repository, then replace both `dfg*.css` files in `src/styles/` with the files from `build/tokens/`. Do not edit the exported CSS by hand.
+Use any of the seven brand families (`blue`, `red`, `green`, `pink`, `yellow`, `aqua`, `purple`) on an app or a section with `data-brand` (prefer `blue` first and `red` second for corporate/external apps). The starter shell leaves `data-brand` unset so interactive roles use the neutral fallback. Use `--dfg-gradient-petal-*` for a report opener and `--dfg-color-petal-*-mono` for quieter accents. Brand choice is independent of light or dark mode.
 
-App-local tokens cover values the DFG CSS does not export. `tokens/typography.json` defines font stacks, sizes, weights and line heights; `tokens/layout.json` defines radii, border widths, shadows and durations. Headings use Halyard Text if available, then Calibri and the browser's sans-serif. Body text uses Calibri with a sans-serif fallback. No font files are bundled.
+The export also covers typography, spacing, shape, icon sizes, elevation and motion. Headings use the bundled `Halyard Text` font with `Aptos, sans-serif` as fallback. Body text uses the bundled `Aptos` font with a sans-serif fallback. Use `--dfg-typography-code` for code or technical IDs; it uses the bundled `Paper Mono` font.
 
-`npm run tokens` uses [Style Dictionary](https://styledictionary.com/) to build the app-local JSON into `src/styles/tokens.css` before `dev`, `check`, and `build`. Edit the JSON, not the ignored `tokens.css` file. Base element styles are in `src/styles/global.css`.
+No design-system checkout or token generator is needed to build the app. To refresh the export, run `npm ci` and `npm run build` in the design-system repository, then replace the three `dfg*.css` files and `assets/` in `src/styles/` from `build/tokens/`. Keep the Paper Mono license with the font. Do not edit the exported CSS by hand. Base element styles are in `src/styles/global.css`.
 
 ## Sign-in
 
@@ -67,7 +67,7 @@ Without Rayfin settings (a fresh `npm run dev`), the app shows a "not connected"
 
 The `fabric-auth` skill in `.github/skills/` holds the rules and a troubleshooting table for sign-in, redirect URIs, sessions and data permissions. Read it, or ask Copilot to, before changing anything auth-related.
 
-After provisioning in an approved workspace, `npx rayfin env --framework vite` projects Rayfin's public settings into `.env.local`. `build:fabric` runs this projection before the token and static build. `.env.example` lists the five public variables. Never put credentials or tokens in public variables. Ordinary local checks/builds require none of these settings.
+After provisioning in an approved workspace, `npx rayfin env --framework vite` projects Rayfin's public settings into `.env.local`. `build:fabric` runs this projection before the static build. `.env.example` lists the five public variables. Never put credentials or tokens in public variables. Ordinary local checks/builds require none of these settings.
 
 ## Connect your semantic model
 
@@ -156,9 +156,7 @@ The workflow checks that the IDs are GUIDs, installs from the lockfile, runs the
 - `src/App.tsx`, `src/App.module.css`: replace the starting page.
 - `src/main.tsx`: React entry point; imports tokens and global styles.
 - `src/styles/global.css`: base element styles.
-- `src/styles/dfg.css`, `src/styles/dfg-dark.css`: shipped DFG color and spacing export.
-- `tokens/`: app-local token sources; `style-dictionary.config.json` controls the output.
-- `src/styles/tokens.css`: generated app-local properties, not committed.
+- `src/styles/dfg*.css`, `src/styles/assets/`: shipped DFG tokens, logos, favicon and bundled fonts (`Halyard Text`, `Aptos`, `Paper Mono`).
 - `src/lib/rayfin.ts`: shared client and browser auth helpers.
 - `src/auth/`: `AuthProvider`, `AuthGate` and `useAuth()`.
 - `rayfin/rayfin.yml`: service configuration, no source/deployment IDs.
@@ -168,6 +166,6 @@ The workflow checks that the IDs are GUIDs, installs from the lockfile, runs the
 - `AGENTS.md`: project-specific rules; `.agents/skills/` is managed by the CLI; `.github/skills/` holds the Copilot skills.
 - `docs/app-profile.md`, `docs/handover.md`: created by the organization skills when needed.
 
-`tokens` builds the app-local tokens and runs before `dev`, `check`, and `build`; `dev` serves the app with hot reload; `check` type-checks the app and backend schemas, then runs ESLint; `build` type-checks and emits static files to `dist/`; `build:fabric` projects public runtime settings then builds; `preview` serves the built output.
+`dev` serves the app with hot reload; `check` type-checks the app and backend schemas, then runs ESLint; `build` type-checks and emits static files to `dist/`; `build:fabric` projects public runtime settings then builds; `preview` serves the built output.
 
 [Microsoft's template workflow](https://learn.microsoft.com/en-us/fabric/apps/author-templates) describes how this app was scaffolded. Read [Fabric SSO guidance](https://learn.microsoft.com/en-us/fabric/apps/fabric-authentication) before changing authentication.
